@@ -7,7 +7,8 @@
  * - Manter a tela simples, sem formulários, sem login e sem menus complexos.
  *
  * Navegação:
- * - O botão principal aponta para "/simulacao/parente" usando o <Button to="...">.
+ * - O botão principal aponta para "/cadastro" (cadastro anônimo) usando o <Button to="...">;
+ *   de lá a pessoa segue para "/simulacao/parente" (primeira simulação).
  */
 
 import Button from '../components/Button.jsx';
@@ -113,7 +114,7 @@ export default function Home() {
           </div>
 
           <div className="home__acao">
-            <Button to="/simulacao/parente">Começar →</Button>
+            <Button to="/cadastro">Começar →</Button>
           </div>
         </section>
       </div>

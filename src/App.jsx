@@ -11,11 +11,13 @@
  *   na barra do navegador — sem recarregar a página.
  *
  * Fluxo do aplicativo:
- * "/" (tela inicial) -> "/simulacao/parente" (Fase 1) ->
- * "/simulacao/banco" (Fase 2) -> "/conclusao" (encerramento).
+ * "/" (tela inicial) -> "/cadastro" (cadastro anônimo) ->
+ * "/simulacao/parente" (Fase 1) -> "/simulacao/banco" (Fase 2) ->
+ * "/conclusao" (encerramento).
  *
  * Onde fica cada parte:
  * - Tela inicial ......... src/pages/Home.jsx
+ * - Cadastro anônimo ..... src/pages/Cadastro.jsx     (+ src/services/cadastro.js)
  * - Fase 1 (parente) ..... src/pages/FakeRelative.jsx  (+ src/data/parenteFalso.js)
  * - Fase 2 (banco) ....... src/pages/FakeBank.jsx      (+ src/data/bancoFalso.js)
  * - Encerramento ......... src/components/TelaConclusao.jsx
@@ -27,6 +29,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Home from './pages/Home.jsx';
+import Cadastro from './pages/Cadastro.jsx';
 import FakeRelative from './pages/FakeRelative.jsx';
 import FakeBank from './pages/FakeBank.jsx';
 import TelaConclusao from './components/TelaConclusao.jsx';
@@ -36,6 +39,10 @@ export default function App() {
     <Routes>
       {/* Endereço "/" — Tela inicial (página de abertura do aplicativo). */}
       <Route path="/" element={<Home />} />
+
+      {/* Endereço "/cadastro" — cadastro anônimo (idade e sexo) para estatística.
+          Sempre segue para "/simulacao/parente", mesmo se o envio falhar. */}
+      <Route path="/cadastro" element={<Cadastro />} />
 
       {/* Endereço "/simulacao/parente" — Fase 1: mensagem de parente falso.
           Roteiro em src/data/parenteFalso.js. */}
