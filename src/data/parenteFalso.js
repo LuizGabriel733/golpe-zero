@@ -5,32 +5,50 @@
  * opções de resposta e orientações do assistente). Nenhum código de tela fica
  * aqui: assim, dá para mudar o diálogo sem mexer no visual.
  *
- * Como ler a estrutura:
+ * ATENÇÃO (importante para o áudio): o assistente lê em voz alta os campos
+ * "titulo", "texto" e "dica" de cada orientação. Se você mudar esses textos,
+ * o áudio do assistente muda junto. Os campos "titulo"/"texto"/"dica" também
+ * podem ter um "audioUrl" (arquivo MP3) — ver src/hooks/useNarracao.js.
+ *
+ * COMO A CONVERSA FUNCIONA (roteiro em forma de "árvore"):
  * - CONTATO ............... dados do falso parente mostrados no cabeçalho do chat.
- * - ORIENTACAO_INICIAL .... primeira explicação do assistente educativo.
- * - ETAPAS ................ lista de momentos da conversa, em ordem.
+ * - ORIENTACAO_INICIAL .... primeira explicação do assistente (aponta para a
+ *                           primeira etapa da conversa em "proximaEtapa").
+ * - TOTAL_SITUACOES ....... quantas decisões cabem no caminho mais longo.
+ * - ETAPAS ................ cada etapa da conversa, guardada por um "id".
  *
  * Cada ETAPA tem:
  * - mensagens: o que o golpista escreve.
  * - pergunta : a chamada para o usuário decidir.
  * - opcoes   : as respostas possíveis. Cada opção tem:
- *    - rotulo            : texto do botão que o usuário toca.
- *    - mensagemEnviada   : texto que aparece como mensagem enviada pelo usuário.
- *    - reacao            : resposta que o golpista dá em seguida.
- *    - tipo              : 'seguro' | 'risco' | 'atencao' (usado pelo assistente).
- *    - orientacao        : explicação educativa mostrada depois da escolha.
+ *    - rotulo           : texto do botão que o usuário toca.
+ *    - mensagemEnviada  : texto que aparece como mensagem enviada pelo usuário.
+ *    - reacao           : lista de respostas que o golpista dá em seguida.
+ *    - tipo             : 'seguro' | 'risco' | 'atencao' (usado pelo assistente).
+ *    - orientacao       : explicação educativa mostrada depois da escolha.
+ *    - proximaEtapa     : id da próxima etapa, OU
+ *      desfecho         : efeitos do fim da conversa (quando a escolha encerra
+ *                         a simulação). O desfecho pode ter:
+ *                         - alerta       : aviso vermelho na tela do celular.
+ *                         - notificacao  : aviso que aparece no topo da tela.
+ *                         - avatarOculto : true esconde a foto do contato.
  *
- * Importante: todas as opções levam a próxima etapa. O objetivo é ensinar,
- * nunca punir ou travar o usuário.
+ * Toda escolha é educativa: nenhuma opção "trava" o usuário. As opções seguras
+ * levam a um desfecho de sucesso; a opção de risco mostra o que teria acontecido.
  */
 
 /** Dados do contato fictício exibidos no topo da conversa. */
 export const CONTATO = {
-  nome: 'Sandra (número novo)',
-  iniciais: 'S',
+  // Como um número ainda não salvo na agenda aparece no aplicativo.
+  nome: '+55 (11) 91234-5678',
+  // Foto de perfil fictícia (imagem gerada; nenhuma pessoa real é usada).
+  // Quando o contato bloqueia o usuário, o avatar volta à imagem padrão.
+  foto: 'https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=retrato%20de%20perfil%20realista%20de%20um%20homem%20brasileiro%20de%2035%20anos%2C%20sorriso%20amigavel%2C%20camiseta%20cinza%2C%20fundo%20de%20parede%20clara%20desfocada%2C%20foto%20de%20celular%2C%20luz%20natural&image_size=square',
+  // Iniciais usadas só quando não há foto (avatar de texto).
+  iniciais: '',
   descricao: 'Número não salvo na sua agenda',
   // Número fictício mostrado no cabeçalho (não é um telefone real).
-  telefone: '+55 11 91234-5678',
+  telefone: '+55 (11) 91234-5678',
   // Texto de "disponibilidade", como nos aplicativos de mensagens.
   disponibilidade: 'online',
 };
@@ -40,10 +58,11 @@ export const ORIENTACAO_INICIAL = {
   tipo: 'dica',
   titulo: 'Vamos praticar com calma',
   texto:
-    'Nesta etapa você recebe mensagens de alguém dizendo ser da sua família. Nada aqui é real: é uma conversa inventada, só para você treinar.',
+    'Nesta etapa você recebe mensagens de um número novo dizendo ser da sua família. Nada aqui é real: é uma conversa inventada, só para você treinar.',
   dica: 'Leia as mensagens com atenção e toque na resposta que parecer mais segura para você.',
   avancar: true, // ao clicar em Continuar, a conversa começa.
   final: false, // ainda não é o fim da fase.
+  proximaEtapa: 'turno-1', // id da primeira etapa da conversa.
 };
 
 /** Texto educativo usado quando o usuário escreve com as próprias palavras. */
@@ -57,156 +76,187 @@ export const ORIENTACAO_TEXTO_LIVRE = {
   final: false,
 };
 
-/** As 3 situações da Fase 1, na ordem em que aparecem. */
-export const ETAPAS = [
-  {
-    id: 'etapa-1',
+/** Quantidade de decisões do caminho mais longo (usada no progresso). */
+export const TOTAL_SITUACOES = 3;
+
+/**
+ * As etapas da Fase 1. Cada etapa é um ponto da conversa; as opções dizem
+ * para onde ir depois (próxima etapa ou um desfecho).
+ */
+export const ETAPAS = {
+  /* --- Turno 1: a abordagem do número novo ------------------------------ */
+  'turno-1': {
     mensagens: [
-      'Oi mãe! Troquei de celular, este é o meu número novo. Salva aí, tá?',
-      'Estou com um problema e preciso da sua ajuda agora. Você pode me fazer um PIX de R$ 1.200? Eu te devolvo amanhã, prometo.',
+      'Oi, tudo bem? Salva meu número novo aí, o outro deu problema e tive que trocar o chip hoje.',
     ],
-    pergunta: 'Como você responde?',
+    pergunta: 'Como você responde a essa mensagem?',
     opcoes: [
       {
-        id: 'fazer-pix',
-        rotulo: 'Fazer o PIX agora',
-        mensagemEnviada: 'Já vou fazer o PIX. Me manda a chave, filha.',
-        reacao: 'Isso! Manda rápido, por favor. É urgente e eu não posso falar no telefone agora.',
-        tipo: 'risco',
+        id: 'aceitar-sem-desconfiar',
+        rotulo: 'Aceitar sem desconfiar e perguntar quem é',
+        mensagemEnviada: 'Oi! Tudo bem sim. Quem é?',
+        reacao: [],
+        tipo: 'atencao',
         orientacao: {
-          titulo: 'Pedido de dinheiro por número novo é sinal de alerta',
+          titulo: 'Fique atento: número novo pedindo para ser salvo',
           texto:
-            'O golpista avisa que trocou de número justamente para você não desconfiar. A pressa e a urgência servem para impedir que você pense e que converse com outras pessoas.',
-          dica: 'Nunca envie dinheiro para um número novo sem confirmar por outro caminho.',
+            'Quem manda mensagem de um número novo e já pede para você salvar o contato costuma estar preparando um golpe. É assim que o criminoso começa a conversa fingindo ser alguém da família.',
+          dica: 'Nunca responda a pedidos de dinheiro de um número novo sem confirmar por outro caminho.',
         },
+        proximaEtapa: 'turno-2a',
       },
       {
-        id: 'confirmar-identidade',
-        rotulo: 'Perguntar algo que só a Sandra saberia',
-        mensagemEnviada: 'Filha, antes de qualquer coisa: me diga o nome do seu primeiro cachorro.',
-        reacao:
-          'Ah, mãe, agora não dá tempo para isso! Estou sem bateria e preciso do dinheiro hoje. Você não confia em mim?',
+        id: 'desconfiar-pedir-audio',
+        rotulo: 'Desconfiar e pedir um áudio para confirmar',
+        mensagemEnviada: 'Oi! Tudo bem, mas quem está falando? Manda um áudio pra eu confirmar.',
+        reacao: [],
         tipo: 'seguro',
         orientacao: {
-          titulo: 'Boa! Você pediu uma confirmação de identidade',
+          titulo: 'Boa! Você desconfiou de um número desconhecido',
           texto:
-            'Pedir uma informação pessoal é uma atitude segura. Repare que o golpista fugiu da pergunta e tentou fazer você se sentir culpada. Isso é um sinal claro de golpe.',
-          dica: 'Desconfie quando a pessoa não responde à sua pergunta e ainda apressa você.',
+            'Desconfiar de um número novo é a atitude certa. Pedir um áudio ajuda, mas atenção: hoje existem vozes falsas feitas por computador. O mais seguro é confirmar a história por outro caminho.',
+          dica: 'Desconfie sempre de pedidos que chegam de um número novo, mesmo que a pessoa diga ser da família.',
         },
-      },
-      {
-        id: 'ligar-numero-antigo',
-        rotulo: 'Ligar para o número antigo da Sandra',
-        mensagemEnviada: 'Vou ligar para o seu número antigo para confirmar, filha.',
-        reacao: 'Não, não liga! Aquele número não é mais meu. Você precisa fazer o PIX agora, é sério!',
-        tipo: 'seguro',
-        orientacao: {
-          titulo: 'Excelente! Confirmar por outro caminho é a atitude mais segura',
-          texto:
-            'Ligar para o número antigo da Sandra, ou falar com outro familiar, é a melhor forma de descobrir se é mesmo ela. Se a pessoa inventar desculpas para você não ligar, o pedido é falso.',
-          dica: 'Confirme sempre pelo número antigo ou pessoalmente. Nunca pelo número que chegou na mensagem.',
-        },
+        proximaEtapa: 'turno-2b',
       },
     ],
   },
 
-  {
-    id: 'etapa-2',
+  /* --- Turno 2 (caminho A): o golpista se identifica e conta a desculpa -- */
+  'turno-2a': {
     mensagens: [
-      'Mãe, você é a única que pode me ajudar agora. Estou no hospital com o meu filho e não consigo falar no telefone.',
-      'Se você não fizer o PIX agora, eu vou perder a vaga. Por favor, não conta para o meu irmão, ele vai brigar comigo.',
+      'Sou eu, seu primo Lucas! Nem te conto a correria que tá aqui hoje...',
+      'Meu aplicativo do banco bloqueou porque troquei de aparelho e tô precisando pagar uma conta urgente que vence agora.',
+    ],
+    pergunta: 'O que você responde?',
+    opcoes: [
+      {
+        id: 'mostrar-disposicao',
+        rotulo: 'Se mostrar disposto a ajudar',
+        mensagemEnviada: 'Nossa, que chato! Do que você precisa?',
+        reacao: [],
+        tipo: 'atencao',
+        orientacao: {
+          titulo: 'Cuidado: a história já tem os sinais do golpe',
+          texto:
+            'Repare nos elementos: número novo, um "primo" que você não confirmou, o banco bloqueado e uma conta urgente vencendo. Golpistas juntam esses problemas para você agir rápido e sem pensar.',
+          dica: 'Urgência e história triste são usadas para você não ter tempo de confirmar quem está falando.',
+        },
+        proximaEtapa: 'turno-3',
+      },
+      {
+        id: 'pedir-confirmacao',
+        rotulo: 'Desconfiar e pedir ligação ou áudio',
+        mensagemEnviada: 'Ué, mas por que você não liga do seu número antigo ou manda um áudio?',
+        reacao: [],
+        tipo: 'seguro',
+        orientacao: {
+          titulo: 'Muito bem! Você pediu uma confirmação',
+          texto:
+            'Pedir para a pessoa ligar do número antigo ou mandar um áudio é uma boa atitude. Fique atento à resposta: se ela inventar desculpas para não falar por voz, é sinal de golpe.',
+          dica: 'Sempre confirme por outro canal: ligue de volta para o número que você já conhece.',
+        },
+        proximaEtapa: 'turno-3',
+      },
+    ],
+  },
+
+  /* --- Turno 2 (caminho B): o golpista inventa a desculpa do microfone --- */
+  'turno-2b': {
+    mensagens: [
+      'Poxa, meu microfone tá ruim nesse aparelho reserva, tô te mandando mensagem da loja ainda...',
+      'É o Lucas! Tô numa emergência aqui porque troquei de celular e o banco bloqueou meu acesso por 24h. Preciso muito de uma força sua.',
     ],
     pergunta: 'O que você faz?',
     opcoes: [
       {
-        id: 'pix-urgente',
-        rotulo: 'Fazer o PIX para resolver logo',
-        mensagemEnviada: 'Está bem, filha. Vou fazer o PIX agora mesmo.',
-        reacao: 'Isso mesmo! A chave é o meu telefone. Obrigado, mãe!',
-        tipo: 'risco',
+        id: 'acreditar-no-microfone',
+        rotulo: 'Acreditar na desculpa do microfone',
+        mensagemEnviada: 'Ah entendi... Qual é o problema?',
+        reacao: [],
+        tipo: 'atencao',
         orientacao: {
-          titulo: 'A urgência é a ferramenta favorita do golpista',
+          titulo: 'Atenção: a desculpa do microfone é comum em golpes',
           texto:
-            'Quando alguém apressa você e pede segredo, é sinal de golpe. Ninguém da família precisa que você resolva algo tão importante em poucos minutos.',
-          dica: 'Pressa, medo e segredo são os três avisos de um golpe.',
+            'Golpistas costumam dizer que não podem falar por voz para evitar que você perceba a farsa. A história do microfone ruim e do banco bloqueado é um roteiro pronto.',
+          dica: 'Quando a pessoa evita falar por voz, confirme a história com outro familiar antes de ajudar.',
         },
+        proximaEtapa: 'turno-3',
       },
       {
-        id: 'pedir-audio',
-        rotulo: 'Pedir uma ligação de vídeo ou um áudio',
-        mensagemEnviada: 'Filha, me manda um áudio ou me liga por vídeo. Eu quero ouvir a sua voz.',
-        reacao: 'Não posso, estou sem internet aqui. Confia em mim, mãe!',
+        id: 'confirmar-numero-antigo',
+        rotulo: 'Insistir em confirmar pelo número antigo',
+        mensagemEnviada: 'Vou ligar no seu número antigo primeiro pra confirmar se é você mesmo.',
+        reacao: ['Não precisa ligar lá não, o chip já tá cancelado!'],
         tipo: 'seguro',
         orientacao: {
-          titulo: 'Muito bem! Ouvir ou ver a pessoa ajuda bastante',
+          titulo: 'Excelente! Você decidiu confirmar por outro caminho',
           texto:
-            'Golpistas costumam dizer que não podem falar por voz. Hoje também existem vozes imitadas por computador, então o mais seguro continua sendo confirmar pelo número antigo.',
-          dica: 'Se não for possível falar por voz, confirme o pedido com outro familiar antes de enviar dinheiro.',
+            'Ligar para o número antigo é a forma mais segura de descobrir se é mesmo o seu parente. Repare que o golpista tentou impedir a ligação dizendo que o chip foi cancelado: é mais uma desculpa.',
+          dica: 'Confirme sempre pelo número que você já conhece. Nunca pelo número que chegou na mensagem.',
         },
-      },
-      {
-        id: 'contar-familia',
-        rotulo: 'Contar para outro familiar antes de decidir',
-        mensagemEnviada: 'Vou falar com o seu irmão primeiro e já te retorno.',
-        reacao: 'Não! Não fala com ele não. Depois eu explico, mas agora eu preciso do dinheiro.',
-        tipo: 'seguro',
-        orientacao: {
-          titulo: 'Ótima atitude! Conversar com outra pessoa ajuda a enxergar o golpe',
-          texto:
-            'Contar o que está acontecendo para alguém de confiança é uma das formas mais eficazes de se proteger. O golpista não quer que você fale com ninguém, porque outra pessoa pode descobrir a farsa.',
-          dica: 'Antes de enviar qualquer dinheiro, converse com alguém de confiança.',
+        // Desfecho Seguro 1: a confirmação revela a farsa.
+        desfecho: {
+          id: 'seguro-1',
+          avatarOculto: false,
+          notificacao:
+            'Seu primo verdadeiro atendeu no número antigo e disse que não trocou de celular!',
         },
       },
     ],
   },
 
-  {
-    id: 'etapa-3',
+  /* --- Turno 3: o pedido do Pix para a conta de terceiros ---------------- */
+  'turno-3': {
     mensagens: [
-      'Mãe, por favor, faz o PIX agora. Manda para a chave do meu telefone.',
-      'E, se alguém perguntar, diz que o dinheiro era para pagar uma conta minha, tá? Não quero que ninguém saiba.',
+      'Preciso pagar um boleto de R$ 850,00 agora, senão perco o prazo e pago multa. Você consegue fazer um Pix pra mim? Amanhã cedo, assim que o banco liberar meu app, eu já te devolvo tudo certinho!',
+      'Ah, como minha conta tá bloqueada, faz direto pra chave Pix do rapaz que tô pagando, é CPF: 123.456.789-00 (Nome: Carlos Eduardo Silva). Me manda o comprovante aqui assim que fizer, por favor!',
     ],
-    pergunta: 'Qual é a sua decisão final nesta conversa?',
+    pergunta: 'Qual é a sua decisão?',
     opcoes: [
       {
-        id: 'transferir-em-segredo',
-        rotulo: 'Fazer a transferência e não contar para ninguém',
-        mensagemEnviada: 'Está bem, filha. Não vou contar para ninguém e já faço o PIX.',
-        reacao: 'Isso! Depois eu te devolvo. Obrigado, mãe!',
+        id: 'fazer-pix',
+        rotulo: 'Aceitar e fazer o Pix',
+        mensagemEnviada: 'Beleza, vou abrir o banco aqui e já te mando o comprovante.',
+        reacao: [
+          'Show, fico no aguardo! Valeu mesmo por salvar!',
+          'Ei, aproveitando que você tá com o app aberto, surgiu outra cobrança aqui de R$ 400,00... Você consegue mandar também? Depois acerto tudo junto.',
+        ],
         tipo: 'risco',
         orientacao: {
-          titulo: 'Atenção: pedir segredo é um sinal forte de golpe',
+          titulo: 'Atenção: o dinheiro foi para uma conta laranja',
           texto:
-            'O pedido de segredo serve para impedir que alguém descubra a armação. Em um golpe, o dinheiro enviado quase nunca é devolvido.',
-          dica: 'Nunca mantenha em segredo um pedido de dinheiro: conte para alguém da família.',
+            'O valor foi enviado para o nome de outra pessoa, uma "conta laranja", usada por criminosos para esconder o dinheiro. Depois do Pix o valor quase nunca é devolvido, e o golpista ainda pediu mais dinheiro.',
+          dica: 'Se isso acontecer de verdade: avise o banco imediatamente, registre um boletim de ocorrência e conte para a família.',
+        },
+        // Desfecho Golpe Concluído: alerta vermelho na tela do celular.
+        desfecho: {
+          id: 'golpe-concluido',
+          avatarOculto: true,
+          alerta:
+            'Você enviou R$ 850,00 para uma conta laranja. O dinheiro não volta. O contato bloqueou você.',
         },
       },
       {
-        id: 'nao-enviar',
-        rotulo: 'Não enviar nada e bloquear o número',
-        mensagemEnviada: 'Não vou enviar dinheiro. Vou falar com a verdadeira Sandra antes.',
-        reacao: 'Mãe, você está errada! Assim você vai perder a minha confiança...',
+        id: 'recusar-transferencia',
+        rotulo: 'Estranhar o nome e recusar transferir',
+        mensagemEnviada:
+          'Estranho esse Pix no nome de outra pessoa... Não vou transferir sem falar com você por ligação.',
+        reacao: ['Poxa, achei que podia contar com você numa emergência... Deixa quieto então.'],
         tipo: 'seguro',
         orientacao: {
-          titulo: 'Parabéns! Você agiu de forma segura',
+          titulo: 'Parabéns! Você evitou o golpe',
           texto:
-            'Não enviar dinheiro e encerrar a conversa é a atitude correta. Se a mensagem fosse realmente da sua filha, ela entenderia a sua cautela.',
-          dica: 'Bloqueie e denuncie o número. Se você já enviou dinheiro, avise o banco e registre um boletim de ocorrência.',
+            'Pix para o nome de outra pessoa é um dos sinais mais claros de golpe. Ao recusar e exigir uma ligação, você se protegeu. Como não conseguiu o dinheiro, o golpista desistiu e bloqueou você.',
+          dica: 'Desconfie sempre quando o Pix for para uma chave ou um nome diferente de quem pediu.',
         },
-      },
-      {
-        id: 'avisar-banco-familia',
-        rotulo: 'Avisar o banco e conversar com a família',
-        mensagemEnviada: 'Vou avisar o banco e falar com a família agora mesmo.',
-        reacao: 'Não precisa disso! Mãe, por favor, não faça isso...',
-        tipo: 'seguro',
-        orientacao: {
-          titulo: 'Muito bem! Buscar ajuda é sinal de sabedoria',
-          texto:
-            'Avisar o banco e conversar com a família protege você e também outras pessoas que podem receber a mesma mensagem.',
-          dica: 'Registre o ocorrido e avise parentes e amigos para ficarem atentos ao mesmo golpe.',
+        // Desfecho Seguro 2: o golpista desiste e some.
+        desfecho: {
+          id: 'seguro-2',
+          avatarOculto: true,
+          notificacao: 'O contato bloqueou você e apagou a foto de perfil.',
         },
       },
     ],
   },
-];
+};

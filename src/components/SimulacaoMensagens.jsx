@@ -16,9 +16,14 @@
  * roteiro de src/data/parenteFalso.js.
  *
  * Propriedades:
- * - contato      : { nome, iniciais, telefone, disponibilidade }
+ * - contato      : { nome, foto, iniciais, telefone, disponibilidade }
  * - mensagens    : [{ id, de: 'sistema'|'contato'|'usuario', texto, hora, status }]
  * - onEnviarTexto: função chamada ao enviar um texto escrito pelo usuário
+ * - efeitos      : efeitos visuais do fim da conversa (opcional):
+ *                   { alerta, notificacao, avatarOculto }
+ *                   - alerta       : aviso vermelho que substitui o campo de texto.
+ *                   - notificacao  : aviso que aparece no topo da tela.
+ *                   - avatarOculto : true esconde o avatar do contato.
  *
  * Estilos: src/styles/mensagens.css
  */
@@ -29,9 +34,13 @@ import Icone from './Icone.jsx';
 
 import '../styles/mensagens.css';
 
-export default function SimulacaoMensagens({ contato, mensagens, onEnviarTexto }) {
+export default function SimulacaoMensagens({ contato, mensagens, onEnviarTexto, efeitos = {} }) {
   const [texto, setTexto] = useState('');
   const listaRef = useRef(null);
+
+  const avatarOculto = Boolean(efeitos.avatarOculto);
+  // Um número ainda não salvo não tem iniciais: mostramos o avatar genérico.
+  const iniciais = contato.iniciais || '';
 
   // Rola a conversa até a última mensagem sempre que uma mensagem nova chega.
   useEffect(() => {
@@ -60,13 +69,31 @@ export default function SimulacaoMensagens({ contato, mensagens, onEnviarTexto }
         {/* Barra de status: horário, sinal, Wi-Fi e bateria. */}
         <BarraStatus />
 
+        {/* Notificação do sistema (aparece no fim de alguns desfechos). */}
+        {efeitos.notificacao && (
+          <p className="chat__notificacao" role="status">
+            <Icone nome="atencao" tamanho={18} />
+            <span>{efeitos.notificacao}</span>
+          </p>
+        )}
+
         {/* Cabeçalho do contato, no estilo dos apps de mensagens. */}
         <header className="chat__topo">
           <span className="chat__icone-topo" aria-hidden="true">
             <Icone nome="voltar" tamanho={22} />
           </span>
-          <span className="chat__avatar" aria-hidden="true">
-            {contato.iniciais}
+          <span
+            className={`chat__avatar${avatarOculto ? ' chat__avatar--oculto' : ''}`}
+            aria-hidden="true"
+          >
+            {avatarOculto ? (
+              // Contato bloqueou: o avatar volta à imagem de perfil padrão.
+              <Icone nome="pessoa" tamanho={24} />
+            ) : contato.foto ? (
+              <img className="chat__avatar-foto" src={contato.foto} alt="" />
+            ) : (
+              iniciais || <Icone nome="pessoa" tamanho={24} />
+            )}
           </span>
           <span className="chat__identidade">
             <strong className="chat__nome">{contato.nome}</strong>
@@ -125,24 +152,32 @@ export default function SimulacaoMensagens({ contato, mensagens, onEnviarTexto }
           ))}
         </div>
 
-        {/* Campo de digitação e botão de enviar (ícone). */}
-        <form className="chat__resposta" onSubmit={enviarTexto}>
-          <label className="sr-apenas" htmlFor="chat-resposta">
-            Escreva a sua resposta
-          </label>
-          <input
-            id="chat-resposta"
-            className="chat__campo"
-            type="text"
-            value={texto}
-            onChange={(evento) => setTexto(evento.target.value)}
-            placeholder="Mensagem"
-            autoComplete="off"
-          />
-          <button type="submit" className="chat__enviar" aria-label="Enviar mensagem">
-            <Icone nome="enviar" tamanho={22} />
-          </button>
-        </form>
+        {/* Campo de digitação e botão de enviar (ícone).
+            Quando há um alerta (fim da conversa), ele toma o lugar do campo. */}
+        {efeitos.alerta ? (
+          <p className="chat__alerta" role="alert">
+            <Icone nome="risco" tamanho={20} />
+            <span>{efeitos.alerta}</span>
+          </p>
+        ) : (
+          <form className="chat__resposta" onSubmit={enviarTexto}>
+            <label className="sr-apenas" htmlFor="chat-resposta">
+              Escreva a sua resposta
+            </label>
+            <input
+              id="chat-resposta"
+              className="chat__campo"
+              type="text"
+              value={texto}
+              onChange={(evento) => setTexto(evento.target.value)}
+              placeholder="Mensagem"
+              autoComplete="off"
+            />
+            <button type="submit" className="chat__enviar" aria-label="Enviar mensagem">
+              <Icone nome="enviar" tamanho={22} />
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Aviso visível (fora da tela) de que a conversa é inventada. */}

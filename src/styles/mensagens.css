@@ -26,6 +26,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
   width: 42px;
   height: 42px;
   font-size: 1.1rem;
@@ -33,6 +34,74 @@
   color: #ffffff;
   background: linear-gradient(140deg, #8fb8b0, #5d8c85);
   border-radius: 50%;
+}
+
+/* Foto de perfil do contato: preenche todo o círculo do avatar. */
+.chat__avatar-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Avatar de número não salvo ou de contato que bloqueou: ícone de pessoa. */
+.chat__avatar svg {
+  color: #f2f5f4;
+}
+
+/* Avatar padrão após o bloqueio: fundo cinza, sem foto. */
+.chat__avatar--oculto {
+  background: #cbd3d8;
+}
+
+/* --- Notificação do sistema (fim de alguns desfechos) --------------------
+   Fica logo abaixo da barra de status, empurrando o cabeçalho para baixo,
+   para não esconder o nome do contato. */
+.chat__notificacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.35rem 0.6rem 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  color: #1f2933;
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(15, 40, 80, 0.28);
+  animation: notificacao-entrar 0.3s ease;
+}
+
+.chat__notificacao svg {
+  flex-shrink: 0;
+  color: #c62828;
+}
+
+@keyframes notificacao-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Alerta vermelho (golpe concluído) ----------------------------------- */
+.chat__alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #c62828;
+  border-top: 1px solid #a81f1f;
+}
+
+.chat__alerta svg {
+  flex-shrink: 0;
+  color: #ffffff;
 }
 
 .chat__identidade {
@@ -194,4 +263,13 @@
 
 .chat__enviar:active {
   transform: translateY(1px);
+}
+
+/* --- Movimento reduzido -------------------------------------------------
+   Quem prefere menos animações (configuração do sistema) não vê a notificação
+   deslizando: ela aparece direto, sem movimento. */
+@media (prefers-reduced-motion: reduce) {
+  .chat__notificacao {
+    animation: none;
+  }
 }
