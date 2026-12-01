@@ -1,5 +1,5 @@
 /**
- * Button.jsx — botão reutilizável de todo o aplicativo.
+ * Button.tsx — botão reutilizável de todo o aplicativo.
  *
  * Responsabilidade:
  * - Padronizar a aparência dos botões (tamanho grande, boa área de toque,

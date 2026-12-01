@@ -1,5 +1,5 @@
 /**
- * Progresso.jsx — indicador de progresso (gamificação).
+ * Progresso.tsx — indicador de progresso (gamificação).
  *
  * Responsabilidade:
  * - Mostrar em que fase da atividade o usuário está.

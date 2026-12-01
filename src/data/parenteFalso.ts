@@ -1,5 +1,5 @@
 /**
- * parenteFalso.js — ROTEIRO da Fase 1 (mensagem de parente falso).
+ * parenteFalso.ts — ROTEIRO da Fase 1 (mensagem de parente falso).
  *
  * Este arquivo guarda apenas o CONTEÚDO da simulação (textos das mensagens,
  * opções de resposta e orientações do assistente). Nenhum código de tela fica

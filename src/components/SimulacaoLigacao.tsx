@@ -1,5 +1,5 @@
 /**
- * SimulacaoLigacao.jsx — tela de chamada dentro de uma moldura de celular.
+ * SimulacaoLigacao.tsx — tela de chamada dentro de uma moldura de celular.
  *
  * Responsabilidade (somente APRESENTAÇÃO):
  * - Mostrar a chamada recebida (fundo escuro, nome do banco, número, foto/ícone
@@ -9,10 +9,10 @@
  * - Mostrar as falas do atendente (legendas) conforme são ditas.
  *
  * As OPÇÕES DE RESPOSTA e as orientações do assistente ficam no painel
- * auxiliar, fora da tela do celular (ver Decisoes.jsx e Assistente.jsx).
+ * auxiliar, fora da tela do celular (ver Decisoes.tsx e Assistente.tsx).
  *
  * Quem decide a hora de tocar o áudio e de liberar as opções é a página
- * src/pages/FakeBank.jsx, junto do roteiro de src/data/bancoFalso.js.
+ * src/pages/FakeBank.tsx, junto do roteiro de src/data/bancoFalso.ts.
  *
  * Propriedades:
  * - banco            : { nome, atendente, telefone, aviso }
@@ -33,8 +33,8 @@
  */
 
 import { useEffect, useRef } from 'react';
-import BarraStatus from './BarraStatus.jsx';
-import Icone from './Icone.jsx';
+import BarraStatus from './BarraStatus.tsx';
+import Icone from './Icone.tsx';
 
 import '../styles/ligacao.css';
 

@@ -1,5 +1,5 @@
 /**
- * Assistente.jsx — assistente educativo das duas simulações.
+ * Assistente.tsx — assistente educativo das duas simulações.
  *
  * Responsabilidade:
  * - Mostrar a orientação educativa depois de cada decisão do usuário.
@@ -26,9 +26,9 @@
  */
 
 import { useMemo } from 'react';
-import Button from './Button.jsx';
-import Icone from './Icone.jsx';
-import useNarracao from '../hooks/useNarracao.js';
+import Button from './Button.tsx';
+import Icone from './Icone.tsx';
+import useNarracao from '../hooks/useNarracao.ts';
 
 import '../styles/assistente.css';
 

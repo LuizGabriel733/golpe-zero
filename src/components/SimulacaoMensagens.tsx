@@ -1,5 +1,5 @@
 /**
- * SimulacaoMensagens.jsx — tela de mensagens dentro de uma moldura de celular.
+ * SimulacaoMensagens.tsx — tela de mensagens dentro de uma moldura de celular.
  *
  * Responsabilidade (somente APRESENTAÇÃO):
  * - Desenhar a moldura do smartphone (barra de status, cabeçalho do contato,
@@ -9,11 +9,11 @@
  * - Avisar a página quando o usuário escrever e enviar um texto.
  *
  * As OPÇÕES DE RESPOSTA e as orientações do assistente NÃO ficam aqui: elas
- * aparecem no painel auxiliar, fora da tela do celular (ver Decisoes.jsx e
- * Assistente.jsx). Assim a conversa continua parecendo um app de verdade.
+ * aparecem no painel auxiliar, fora da tela do celular (ver Decisoes.tsx e
+ * Assistente.tsx). Assim a conversa continua parecendo um app de verdade.
  *
- * Quem controla a história é a página src/pages/FakeRelative.jsx, usando o
- * roteiro de src/data/parenteFalso.js.
+ * Quem controla a história é a página src/pages/FakeRelative.tsx, usando o
+ * roteiro de src/data/parenteFalso.ts.
  *
  * Propriedades:
  * - contato      : { nome, iniciais, telefone, disponibilidade }
@@ -24,8 +24,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import BarraStatus from './BarraStatus.jsx';
-import Icone from './Icone.jsx';
+import BarraStatus from './BarraStatus.tsx';
+import Icone from './Icone.tsx';
 
 import '../styles/mensagens.css';
 

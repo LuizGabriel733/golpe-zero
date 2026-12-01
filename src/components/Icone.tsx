@@ -1,5 +1,5 @@
 /**
- * Icone.jsx — ícones simples desenhados em SVG, sem imagens externas.
+ * Icone.tsx — ícones simples desenhados em SVG, sem imagens externas.
  *
  * Por que ter este componente?
  * - Evita repetir o mesmo desenho em várias telas.

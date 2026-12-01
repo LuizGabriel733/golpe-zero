@@ -1,20 +1,20 @@
 /**
- * TelaConclusao.jsx — tela de encerramento da atividade.
+ * TelaConclusao.tsx — tela de encerramento da atividade.
  *
  * Responsabilidade:
  * - Comemorar a conclusão das duas fases.
  * - Reunir, em uma lista curta, o que o usuário aprendeu.
  * - Permitir refazer a atividade do começo ou voltar para a tela inicial.
  *
- * Esta tela é usada diretamente pela rota "/conclusao" (veja src/App.jsx).
+ * Esta tela é usada diretamente pela rota "/conclusao" (veja src/App.tsx).
  * Como ela não guarda nenhum estado, "refazer a atividade" é simplesmente
  * navegar para a primeira simulação: a página recomeça do zero.
  *
  * Estilos: src/styles/simulacao.css (classes que começam com ".conclusao").
  */
 
-import Button from './Button.jsx';
-import Icone from './Icone.jsx';
+import Button from './Button.tsx';
+import Icone from './Icone.tsx';
 
 // Resumo dos aprendizados, em linguagem simples.
 const APRENDIZADOS = [

@@ -1,5 +1,5 @@
 /**
- * useRelogio.js — devolve o horário atual no formato "HH:MM".
+ * useRelogio.ts — devolve o horário atual no formato "HH:MM".
  *
  * Para que serve:
  * - Alimentar a barra de status da moldura de smartphone (igual a um celular

@@ -1,5 +1,5 @@
 /**
- * Decisoes.jsx — painel com a pergunta e as opções de resposta.
+ * Decisoes.tsx — painel com a pergunta e as opções de resposta.
  *
  * Fica FORA da tela do celular (no painel auxiliar), ao lado ou abaixo da
  * moldura. Assim, a conversa continua parecendo um app de verdade, e as
@@ -11,7 +11,7 @@
  * - onEscolher: função chamada quando o usuário toca em uma opção.
  */
 
-import Icone from './Icone.jsx';
+import Icone from './Icone.tsx';
 
 export default function Decisoes({ pergunta, opcoes, onEscolher, idPergunta = 'decisoes-pergunta' }) {
   // Sem opções (ou etapa concluída), não desenha nada.

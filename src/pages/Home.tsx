@@ -1,5 +1,5 @@
 /**
- * Home.jsx — TELA INICIAL do aplicativo ("Golpe Zero").
+ * Home.tsx — TELA INICIAL do aplicativo ("Golpe Zero").
  *
  * Responsabilidade:
  * - Apresentar o projeto e explicar, em poucas palavras, o que o usuário vai fazer.
@@ -18,7 +18,7 @@
  * Estilos exclusivos desta tela: src/styles/home.css
  */
 
-import Button from '../components/Button.jsx';
+import Button from '../components/Button.tsx';
 import '../styles/home.css';
 
 // Ícone de escudo (segurança). Desenhado direto no código para não usar imagens externas.

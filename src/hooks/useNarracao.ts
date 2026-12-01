@@ -1,5 +1,5 @@
 /**
- * useNarracao.js — "hook" responsável por ler uma orientação em voz alta.
+ * useNarracao.ts — "hook" responsável por ler uma orientação em voz alta.
  *
  * O que é um hook? É uma função do React que começa com "use" e guarda
  * comportamento reutilizável. Aqui ele cuida de todo o áudio do assistente.
@@ -14,7 +14,7 @@
  *
  * COMO TROCAR A VOZ POR UM MP3 GRAVADO PELA EQUIPE (futuro):
  * - Coloque o arquivo em public/audio/ (ex.: public/audio/orientacao-1.mp3).
- * - No roteiro (src/data/parenteFalso.js ou src/data/bancoFalso.js), acrescente
+ * - No roteiro (src/data/parenteFalso.ts ou src/data/bancoFalso.ts), acrescente
  *   audioUrl: '/audio/orientacao-1.mp3' dentro da orientação.
  * - Pronto: quando audioUrl existe, o MP3 é tocado em vez da voz do sistema.
  *

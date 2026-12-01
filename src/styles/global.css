@@ -76,7 +76,7 @@ code {
   outline-offset: 3px;
 }
 
-/* --- Botão reutilizável (src/components/Button.jsx) ---------------------- */
+/* --- Botão reutilizável (src/components/Button.tsx) ---------------------- */
 .btn {
   display: inline-flex;
   align-items: center;

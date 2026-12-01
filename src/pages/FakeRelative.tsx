@@ -1,5 +1,5 @@
 /**
- * FakeRelative.jsx — Fase 1: conversa fictícia com um "parente falso".
+ * FakeRelative.tsx — Fase 1: conversa fictícia com um "parente falso".
  *
  * Responsabilidade desta página (a LÓGICA da simulação):
  * - Controlar em que momento da conversa o usuário está.
@@ -8,11 +8,11 @@
  * - Contar as situações concluídas (progresso) e encerrar a fase.
  *
  * Divisão de trabalho do código (importante para quem for alterar):
- * - Conteúdo/diálogos ....... src/data/parenteFalso.js  (só textos)
- * - Aparência do chat ....... src/components/SimulacaoMensagens.jsx
- * - Opções de resposta ...... src/components/Decisoes.jsx (painel fora do celular)
- * - Orientações do áudio .... src/components/Assistente.jsx
- * - Progresso ............... src/components/Progresso.jsx
+ * - Conteúdo/diálogos ....... src/data/parenteFalso.ts  (só textos)
+ * - Aparência do chat ....... src/components/SimulacaoMensagens.tsx
+ * - Opções de resposta ...... src/components/Decisoes.tsx (painel fora do celular)
+ * - Orientações do áudio .... src/components/Assistente.tsx
+ * - Progresso ............... src/components/Progresso.tsx
  *
  * IMPORTANTE (imersão): a conversa acontece DENTRO da moldura de celular.
  * Para isso, a página usa o layout ".simulacao-layout", que coloca o aparelho
@@ -26,18 +26,18 @@
 
 import { useRef, useState } from 'react';
 
-import Assistente from '../components/Assistente.jsx';
-import Button from '../components/Button.jsx';
-import Decisoes from '../components/Decisoes.jsx';
-import Icone from '../components/Icone.jsx';
-import Progresso from '../components/Progresso.jsx';
-import SimulacaoMensagens from '../components/SimulacaoMensagens.jsx';
+import Assistente from '../components/Assistente.tsx';
+import Button from '../components/Button.tsx';
+import Decisoes from '../components/Decisoes.tsx';
+import Icone from '../components/Icone.tsx';
+import Progresso from '../components/Progresso.tsx';
+import SimulacaoMensagens from '../components/SimulacaoMensagens.tsx';
 import {
   CONTATO,
   ETAPAS,
   ORIENTACAO_INICIAL,
   ORIENTACAO_TEXTO_LIVRE,
-} from '../data/parenteFalso.js';
+} from '../data/parenteFalso.ts';
 
 import '../styles/simulacao.css';
 

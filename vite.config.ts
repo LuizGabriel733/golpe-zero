@@ -1,4 +1,4 @@
-// vite.config.js — configuração do servidor de desenvolvimento e do build.
+// vite.config.ts — configuração do servidor de desenvolvimento e do build.
 // Este arquivo já está pronto: normalmente a equipe NÃO precisa alterá-lo.
 
 import { defineConfig } from 'vite';

@@ -1,5 +1,5 @@
 /**
- * BarraStatus.jsx — barra de status do topo da moldura de smartphone.
+ * BarraStatus.tsx — barra de status do topo da moldura de smartphone.
  *
  * Mostra, como um celular real: o horário (à esquerda) e os ícones de sinal,
  * Wi-Fi e bateria (à direita).
@@ -10,8 +10,8 @@
  * Usada tanto na simulação de mensagens quanto na de ligação.
  */
 
-import Icone from './Icone.jsx';
-import useRelogio from '../hooks/useRelogio.js';
+import Icone from './Icone.tsx';
+import useRelogio from '../hooks/useRelogio.ts';
 
 export default function BarraStatus() {
   const hora = useRelogio();

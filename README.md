@@ -117,34 +117,34 @@ explicação educativa. O objetivo é ensinar, não reprovar.
 golpe-zero/
 ├── index.html              # Página HTML base; o React é desenhado dentro de <div id="root">
 ├── package.json            # Dependências e comandos do projeto
-├── vite.config.js          # Configuração do Vite (porta 5173, plugin do React)
+├── vite.config.ts          # Configuração do Vite (porta 5173, plugin do React)
 ├── README.md               # Este arquivo
 ├── public/
 │   └── audio/              # Arquivos MP3 das falas (veja a seção 11)
 └── src/
-    ├── main.jsx            # Ponto de entrada: liga o React ao HTML e ativa o React Router
-    ├── App.jsx             # Define as ROTAS (qual página aparece em cada endereço)
+    ├── main.tsx            # Ponto de entrada: liga o React ao HTML e ativa o React Router
+    ├── App.tsx             # Define as ROTAS (qual página aparece em cada endereço)
     ├── data/               # SOMENTE CONTEÚDO (textos, diálogos e orientações)
-    │   ├── parenteFalso.js # Roteiro da Fase 1 (mensagens do golpista + opções)
-    │   └── bancoFalso.js   # Roteiro da Fase 2 (falas + opções + audioUrl)
+    │   ├── parenteFalso.ts # Roteiro da Fase 1 (mensagens do golpista + opções)
+    │   └── bancoFalso.ts   # Roteiro da Fase 2 (falas + opções + audioUrl)
     ├── hooks/              # Comportamento reutilizável
-    │   ├── useNarracao.js     # Áudio do assistente (SpeechSynthesis ou MP3)
-    │   ├── useAudioLigacao.js # Áudio da ligação (autoplay, silenciar, viva-voz)
-    │   └── useRelogio.js      # Horário "HH:MM" da barra de status do celular
+    │   ├── useNarracao.ts     # Áudio do assistente (SpeechSynthesis ou MP3)
+    │   ├── useAudioLigacao.ts # Áudio da ligação (autoplay, silenciar, viva-voz)
+    │   └── useRelogio.ts      # Horário "HH:MM" da barra de status do celular
     ├── components/         # Peças reutilizáveis em várias telas
-    │   ├── Button.jsx      # Botão padrão (grande e acessível)
-    │   ├── Icone.jsx       # Ícones em SVG (sem imagens externas)
-    │   ├── Assistente.jsx  # Assistente educativo em texto e áudio
-    │   ├── Progresso.jsx   # Indicador de fase, progresso e situações concluídas
-    │   ├── BarraStatus.jsx # Barra de status do celular (hora, sinal, Wi-Fi, bateria)
-    │   ├── Decisoes.jsx    # Painel com a pergunta e as opções (FORA do celular)
-    │   ├── SimulacaoMensagens.jsx # App de mensagens dentro de um celular (Fase 1)
-    │   ├── SimulacaoLigacao.jsx   # Tela de chamada de celular (Fase 2)
-    │   └── TelaConclusao.jsx      # Tela de encerramento
+    │   ├── Button.tsx      # Botão padrão (grande e acessível)
+    │   ├── Icone.tsx       # Ícones em SVG (sem imagens externas)
+    │   ├── Assistente.tsx  # Assistente educativo em texto e áudio
+    │   ├── Progresso.tsx   # Indicador de fase, progresso e situações concluídas
+    │   ├── BarraStatus.tsx # Barra de status do celular (hora, sinal, Wi-Fi, bateria)
+    │   ├── Decisoes.tsx    # Painel com a pergunta e as opções (FORA do celular)
+    │   ├── SimulacaoMensagens.tsx # App de mensagens dentro de um celular (Fase 1)
+    │   ├── SimulacaoLigacao.tsx   # Tela de chamada de celular (Fase 2)
+    │   └── TelaConclusao.tsx      # Tela de encerramento
     ├── pages/              # Uma tela por arquivo
-    │   ├── Home.jsx        # Tela inicial
-    │   ├── FakeRelative.jsx# Fase 1 — LÓGICA da simulação de mensagens
-    │   └── FakeBank.jsx    # Fase 2 — LÓGICA da simulação de ligação
+    │   ├── Home.tsx        # Tela inicial
+    │   ├── FakeRelative.tsx# Fase 1 — LÓGICA da simulação de mensagens
+    │   └── FakeBank.tsx    # Fase 2 — LÓGICA da simulação de ligação
     └── styles/
         ├── global.css      # Reinicialização, variáveis de cor e estilos do botão
         ├── home.css        # Estilos da tela inicial
@@ -173,12 +173,12 @@ Assim, **mudar um diálogo não mexe no visual**, e **mudar o visual não mexe n
 Cada fase funciona como um "roteiro em etapas". As etapas ficam em `src/data/` e a
 página apenas percorre a lista, uma a uma.
 
-**Fase 1 — `src/data/parenteFalso.js`** (3 etapas)
+**Fase 1 — `src/data/parenteFalso.ts`** (3 etapas)
 Cada etapa tem as mensagens recebidas, uma pergunta e as opções de resposta.
 Ao tocar em uma opção, a escolha do usuário e a reação do golpista entram na
 conversa, e o assistente educativo abre explicando o que aquela escolha significa.
 
-**Fase 2 — `src/data/bancoFalso.js`** (4 etapas)
+**Fase 2 — `src/data/bancoFalso.ts`** (4 etapas)
 Mesma ideia, mas em formato de ligação: o falso atendente fala, e o usuário decide
 como responder. As situações são: movimentação suspeita, pedido de dados pessoais,
 pedido de senha/código e convite para uma suposta "conta segura".
@@ -233,8 +233,8 @@ O campo `tipo` define como o **assistente** se apresenta:
 ## 9. Como modificar os diálogos
 
 1. Abra o arquivo de dados da fase que quer mudar:
-   - Fase 1 → `src/data/parenteFalso.js`
-   - Fase 2 → `src/data/bancoFalso.js`
+   - Fase 1 → `src/data/parenteFalso.ts`
+   - Fase 2 → `src/data/bancoFalso.ts`
 2. Edite os textos:
    - `CONTATO` / `BANCO` — nome fictício, avatar/atendente e avisos do cabeçalho.
    - `ORIENTACAO_INICIAL` — primeira explicação do assistente.
@@ -322,7 +322,7 @@ antes de a equipe gravar as vozes.
 
 As orientações do assistente (botões "Ouvir"/"Repetir") também podem usar MP3. Nesse
 caso, acrescente `audioUrl` dentro de `orientacao`, no arquivo de dados
-([useNarracao.js](src/hooks/useNarracao.js) cuida disso):
+([useNarracao.ts](src/hooks/useNarracao.ts) cuida disso):
 
 ```js
 orientacao: {
@@ -342,7 +342,7 @@ Sem `audioUrl`, o assistente continua usando a voz do navegador. O áudio do ass
 
 Cada fala é apenas um texto nos arquivos de `src/data/` — não há código envolvido.
 
-**Fase 2 — `src/data/bancoFalso.js`:** cada etapa tem a lista `falas`:
+**Fase 2 — `src/data/bancoFalso.ts`:** cada etapa tem a lista `falas`:
 
 ```js
 {
@@ -363,7 +363,7 @@ Cada fala é apenas um texto nos arquivos de `src/data/` — não há código en
 - Todas as falas da etapa são lidas em sequência. Se você usar um MP3, o arquivo
   deve conter **todas as falas daquela etapa** (é o que o usuário vai ouvir).
 
-**Fase 1 — `src/data/parenteFalso.js`:** use a lista `mensagens` da etapa, seguindo a
+**Fase 1 — `src/data/parenteFalso.ts`:** use a lista `mensagens` da etapa, seguindo a
 mesma ideia (as mensagens recebidas aparecem como balões brancos no celular).
 
 ---
@@ -374,7 +374,7 @@ A regra número um dos navegadores é: **um som só começa sozinho se for inici
 dentro de um clique do usuário**. Para respeitar isso:
 
 1. Quando o usuário toca em **Atender**, a própria função do clique (em
-   [FakeBank.jsx](src/pages/FakeBank.jsx)) chama o áudio **na mesma hora**, antes de
+   [FakeBank.tsx](src/pages/FakeBank.tsx)) chama o áudio **na mesma hora**, antes de
    qualquer espera. Assim o som começa sem depender de "autoplay" livre.
 2. Ao mesmo tempo, a tela muda para **chamada em andamento** e o **cronômetro** começa.
 3. Enquanto o áudio toca, aparece um **indicador visual** (barras animadas) e as
@@ -398,13 +398,13 @@ Outros comportamentos importantes:
 - **Nunca tocam dois áudios ao mesmo tempo**: começar um novo sempre interrompe o
   anterior.
 
-O código fica em [useAudioLigacao.js](src/hooks/useAudioLigacao.js).
+O código fica em [useAudioLigacao.ts](src/hooks/useAudioLigacao.ts).
 
 ---
 
 ## 14. Como adicionar novas etapas à ligação
 
-1. Abra `src/data/bancoFalso.js`.
+1. Abra `src/data/bancoFalso.ts`.
 2. Copie um objeto de `ETAPAS` e cole no fim da lista. Ajuste:
    - `id` — use um nome novo e único.
    - `audioUrl` — o MP3 da nova etapa (ou remova para usar a voz do navegador).
@@ -421,7 +421,7 @@ indicador de progresso ("x de y") se ajusta automaticamente.
 
 A progressão é simples e **não pune** o usuário:
 
-- `Progresso.jsx` mostra a **fase atual** ("Fase 1 de 2"), o **título da fase**, a
+- `Progresso.tsx` mostra a **fase atual** ("Fase 1 de 2"), o **título da fase**, a
   **contagem de situações concluídas** ("2 de 3 situações concluídas") e uma **barra**.
 - Ao terminar cada fase, aparece um **cartão de incentivo** com uma mensagem positiva
   e o botão para seguir adiante.
@@ -509,17 +509,17 @@ Se terminar sem erros, o projeto está compilando corretamente.
 
 | Integrante | Onde mexer |
 | --- | --- |
-| Tela inicial | `src/pages/Home.jsx` + `src/styles/home.css` |
-| Fase 1 (parente) | `src/pages/FakeRelative.jsx` + `src/data/parenteFalso.js` + `SimulacaoMensagens.jsx`/`mensagens.css` |
-| Fase 2 (banco) | `src/pages/FakeBank.jsx` + `src/data/bancoFalso.js` + `SimulacaoLigacao.jsx`/`ligacao.css` + `useAudioLigacao.js` |
-| Assistente / áudio | `src/components/Assistente.jsx` + `src/hooks/useNarracao.js` + `assistente.css` |
-| Moldura do celular | `src/styles/simulacao.css` (`.smartphone`) + `BarraStatus.jsx` + `useRelogio.js` |
-| Painel de decisões | `src/components/Decisoes.jsx` (opções fora do celular) |
-| Áudios das falas | `public/audio/` + campo `audioUrl` em `src/data/bancoFalso.js` |
+| Tela inicial | `src/pages/Home.tsx` + `src/styles/home.css` |
+| Fase 1 (parente) | `src/pages/FakeRelative.tsx` + `src/data/parenteFalso.ts` + `SimulacaoMensagens.tsx`/`mensagens.css` |
+| Fase 2 (banco) | `src/pages/FakeBank.tsx` + `src/data/bancoFalso.ts` + `SimulacaoLigacao.tsx`/`ligacao.css` + `useAudioLigacao.ts` |
+| Assistente / áudio | `src/components/Assistente.tsx` + `src/hooks/useNarracao.ts` + `assistente.css` |
+| Moldura do celular | `src/styles/simulacao.css` (`.smartphone`) + `BarraStatus.tsx` + `useRelogio.ts` |
+| Painel de decisões | `src/components/Decisoes.tsx` (opções fora do celular) |
+| Áudios das falas | `public/audio/` + campo `audioUrl` em `src/data/bancoFalso.ts` |
 
 ### Boas práticas
 
-1. **Não altere `src/pages/Home.jsx`** sem necessidade: a tela inicial é independente.
+1. **Não altere `src/pages/Home.tsx`** sem necessidade: a tela inicial é independente.
 2. Prefira **editar os arquivos de `src/data/`** para mudar textos, em vez de mexer
    nos componentes.
 3. Mantenha o **`export default`** de cada componente.

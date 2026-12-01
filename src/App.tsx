@@ -1,5 +1,5 @@
 /**
- * App.jsx — componente raiz do aplicativo.
+ * App.tsx — componente raiz do aplicativo.
  *
  * Responsabilidade:
  * - Definir as rotas (endereços) do aplicativo.
@@ -15,21 +15,21 @@
  * "/simulacao/banco" (Fase 2) -> "/conclusao" (encerramento).
  *
  * Onde fica cada parte:
- * - Tela inicial ......... src/pages/Home.jsx
- * - Fase 1 (parente) ..... src/pages/FakeRelative.jsx  (+ src/data/parenteFalso.js)
- * - Fase 2 (banco) ....... src/pages/FakeBank.jsx      (+ src/data/bancoFalso.js)
- * - Encerramento ......... src/components/TelaConclusao.jsx
+ * - Tela inicial ......... src/pages/Home.tsx
+ * - Fase 1 (parente) ..... src/pages/FakeRelative.tsx  (+ src/data/parenteFalso.ts)
+ * - Fase 2 (banco) ....... src/pages/FakeBank.tsx      (+ src/data/bancoFalso.ts)
+ * - Encerramento ......... src/components/TelaConclusao.tsx
  *
  * A tela inicial é independente: as simulações podem ser alteradas sem
- * precisar mexer em Home.jsx.
+ * precisar mexer em Home.tsx.
  */
 
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-import Home from './pages/Home.jsx';
-import FakeRelative from './pages/FakeRelative.jsx';
-import FakeBank from './pages/FakeBank.jsx';
-import TelaConclusao from './components/TelaConclusao.jsx';
+import Home from './pages/Home.tsx';
+import FakeRelative from './pages/FakeRelative.tsx';
+import FakeBank from './pages/FakeBank.tsx';
+import TelaConclusao from './components/TelaConclusao.tsx';
 
 export default function App() {
   return (
@@ -38,11 +38,11 @@ export default function App() {
       <Route path="/" element={<Home />} />
 
       {/* Endereço "/simulacao/parente" — Fase 1: mensagem de parente falso.
-          Roteiro em src/data/parenteFalso.js. */}
+          Roteiro em src/data/parenteFalso.ts. */}
       <Route path="/simulacao/parente" element={<FakeRelative />} />
 
       {/* Endereço "/simulacao/banco" — Fase 2: ligação de banco falso.
-          Roteiro em src/data/bancoFalso.js. */}
+          Roteiro em src/data/bancoFalso.ts. */}
       <Route path="/simulacao/banco" element={<FakeBank />} />
 
       {/* Endereço "/conclusao" — tela de encerramento da atividade. */}
