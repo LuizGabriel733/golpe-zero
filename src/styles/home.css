@@ -1,181 +1,273 @@
 /* ==========================================================================
    home.css — estilos exclusivos da TELA INICIAL (src/pages/Home.jsx).
-   Está separado do global.css para que cada equipe cuide do seu próprio
-   arquivo sem risco de conflito.
    ========================================================================== */
 
 .home {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
+  justify-content: center;
   padding: 1.5rem 1.25rem 2.5rem;
+  color: #f3faf7;
+  background-color: #071914;
+  background-image:
+    linear-gradient(to right, rgba(64, 214, 148, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(64, 214, 148, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 50% 24%, rgba(36, 179, 122, 0.16), transparent 60%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
 }
 
-/* --- Cabeçalho com o nome do projeto ------------------------------------- */
+.home__container {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* --- Topo ----------------------------------------------------------------- */
+.home__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .home__marca {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding-top: 0.5rem;
 }
 
 .home__marca-icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  color: var(--cor-primaria);
-  background-color: #e8f0fd;
-  border-radius: 14px;
+  color: #79f2b8;
+  background-color: rgba(121, 242, 184, 0.14);
+  border: 1px solid rgba(121, 242, 184, 0.28);
 }
 
 .home__marca-nome {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  color: var(--cor-primaria-escura);
-}
-
-/* --- Cartão principal ---------------------------------------------------- */
-.home__cartao {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  width: 100%;
-  max-width: 680px;
-  padding: 2.25rem 2rem;
-  text-align: center;
-  background-color: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
-}
-
-/* Selo: indica visualmente que o aplicativo é educativo e sem riscos. */
-.home__selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.95rem;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  color: var(--cor-verde);
-  background-color: var(--cor-verde-suave);
+  color: #ffffff;
+}
+
+.home__badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #79f2b8;
+  background-color: rgba(16, 56, 44, 0.85);
+  border: 1px solid rgba(121, 242, 184, 0.25);
+  padding: 0.4rem 0.75rem;
   border-radius: 999px;
 }
 
-.home__titulo {
-  max-width: 22ch;
-  font-size: 2rem;
-  color: var(--cor-texto);
-}
-
-.home__descricao {
-  max-width: 46ch;
-  font-size: 1.1rem;
-  color: var(--cor-texto-suave);
-}
-
-/* --- Lista das situações fictícias -------------------------------------- */
-.home__situacoes {
-  width: 100%;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--cor-borda);
-}
-
-.home__situacoes-titulo {
-  font-weight: 700;
-  color: var(--cor-texto);
-}
-
-.home__lista {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 1rem;
-}
-
-.home__item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1.1rem;
-  text-align: left;
-  background-color: var(--cor-fundo);
-  border-radius: 14px;
-}
-
-.home__item-numero {
-  flex-shrink: 0;
+/* --- Radar central -------------------------------------------------------- */
+.home__radar {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  margin: 0.25rem auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #ffffff;
-  background-color: var(--cor-primaria);
-  border-radius: 50%;
 }
 
-.home__item-texto {
+.home__radar-anel {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(121, 242, 184, 0.18);
+}
+
+.home__radar-anel--externo {
+  width: 100%;
+  height: 100%;
+}
+
+.home__radar-anel--medio {
+  width: 62%;
+  height: 62%;
+}
+
+.home__radar-linha {
+  position: absolute;
+  background-color: rgba(121, 242, 184, 0.12);
+}
+
+.home__radar-linha--horizontal {
+  width: 100%;
+  height: 1px;
+}
+
+.home__radar-linha--vertical {
+  width: 1px;
+  height: 100%;
+}
+
+.home__radar-varredura {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 135deg,
+    rgba(121, 242, 184, 0.28) 0deg 38deg,
+    transparent 38deg 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 0 24%, #000 24% 100%);
+  mask-image: radial-gradient(circle, transparent 0 24%, #000 24% 100%);
+  animation: radar-girar 4s linear infinite;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@keyframes radar-girar {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__radar-varredura {
+    animation: none;
+  }
+}
+
+.home__radar-ponto {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #d96b6b;
+  box-shadow: 0 0 10px rgba(217, 107, 107, 0.65);
+}
+
+.home__radar-ponto--1 {
+  top: 22%;
+  left: 24%;
+}
+
+.home__radar-ponto--2 {
+  top: 35%;
+  right: 14%;
+}
+
+.home__radar-ponto--3 {
+  bottom: 20%;
+  left: 34%;
+}
+
+.home__radar-centro {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #062118;
+  background-color: #79f2b8;
+  box-shadow: 0 0 28px rgba(121, 242, 184, 0.45);
+}
+
+/* --- Conteúdo principal --------------------------------------------------- */
+.home__conteudo {
   display: flex;
   flex-direction: column;
+  gap: 1rem;
 }
 
-.home__item-titulo {
-  font-size: 1.05rem;
-  color: var(--cor-texto);
+.home__titulo {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.12;
+  font-weight: 800;
+  color: #ffffff;
 }
 
-.home__item-descricao {
+.home__subtitulo {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: #b7d3c8;
+}
+
+.home__aviso {
+  margin-top: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background-color: rgba(14, 48, 38, 0.72);
+  border: 1px solid rgba(121, 242, 184, 0.2);
+}
+
+.home__aviso-ponto {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #79f2b8;
+}
+
+.home__aviso-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   font-size: 0.98rem;
-  color: var(--cor-texto-suave);
+  line-height: 1.35;
 }
 
-/* --- Rodapé --------------------------------------------------------------- */
-.home__rodape {
-  max-width: 46ch;
-  font-size: 0.9rem;
-  text-align: center;
-  color: var(--cor-texto-suave);
+.home__aviso-texto strong {
+  color: #ffffff;
+  font-weight: 700;
 }
 
-/* --- Ajustes para celulares ---------------------------------------------
-   Em telas estreitas: fonte um pouco menor, menos espaçamento e o botão
-   principal ocupando toda a largura (mais fácil de tocar com o dedo). */
-@media (max-width: 560px) {
-  .home {
-    gap: 1.1rem;
-    padding: 1rem 0.9rem 1.75rem;
-  }
+.home__aviso-texto span {
+  color: #a8c7bb;
+}
 
-  .home__cartao {
-    gap: 1rem;
-    padding: 1.75rem 1.25rem;
-  }
+.home__acao {
+  margin-top: 0.5rem;
+}
 
+.home__acao .btn,
+.home__acao a,
+.home__acao button {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 18px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #79f2b8;
+  color: #062118;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
   .home__titulo {
-    font-size: 1.6rem;
+    font-size: 1.9rem;
   }
 
-  .home__descricao {
-    font-size: 1.02rem;
-  }
-
-  .home__cartao .btn {
-    width: 100%;
-  }
-}
-
-/* Em tablets e computadores, um pouco mais de respiro vertical. */
-@media (min-width: 900px) {
-  .home__cartao {
-    padding: 3rem 2.75rem;
+  .home__radar {
+    width: 215px;
+    height: 215px;
   }
 }
