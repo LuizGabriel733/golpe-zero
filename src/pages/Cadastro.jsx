@@ -13,7 +13,7 @@
  * Estilos exclusivos desta tela: src/styles/cadastro.css
  */
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import Button from '../components/Button.jsx';
@@ -29,18 +29,29 @@ const opcoesSexo = [
 
 const IDADE_MINIMA = 1;
 const IDADE_MAXIMA = 120;
+const ERRO_FAIXA_IDADE = `Digite uma idade entre ${IDADE_MINIMA} e ${IDADE_MAXIMA}`;
 
-// Confere os campos e devolve as mensagens de erro (objeto vazio = tudo certo).
-function validar(idadeTexto, sexo) {
+// Mantém só os dígitos (descarta letras, sinais, espaços, vírgula e ponto,
+// tanto digitados quanto colados) e no máximo 3 caracteres.
+function somenteDigitos(texto) {
+  return texto.replace(/\D/g, '').slice(0, 3);
+}
+
+// Erro de faixa mostrado já durante a digitação (vazio não é erro aqui).
+function erroFaixaIdade(idade) {
+  if (idade === '') return undefined;
+  const numero = Number(idade);
+  return numero < IDADE_MINIMA || numero > IDADE_MAXIMA ? ERRO_FAIXA_IDADE : undefined;
+}
+
+// Confere os campos no envio e devolve as mensagens de erro (objeto vazio = tudo certo).
+function validar(idade, sexo) {
   const erros = {};
-  const idade = idadeTexto.trim();
 
   if (idade === '') {
     erros.idade = 'Informe a sua idade.';
-  } else if (!/^\d+$/.test(idade)) {
-    erros.idade = 'Digite a idade usando apenas números.';
-  } else if (Number(idade) < IDADE_MINIMA || Number(idade) > IDADE_MAXIMA) {
-    erros.idade = `A idade deve estar entre ${IDADE_MINIMA} e ${IDADE_MAXIMA} anos.`;
+  } else if (erroFaixaIdade(idade)) {
+    erros.idade = ERRO_FAIXA_IDADE;
   }
 
   if (!sexo) {
@@ -57,15 +68,19 @@ export default function Cadastro() {
   const [sexo, setSexo] = useState('');
   const [erros, setErros] = useState({});
   const [salvando, setSalvando] = useState(false);
+  // Trava imediata contra duplo clique: o estado "salvando" só muda na próxima
+  // renderização, então dois cliques seguidos poderiam passar antes dela.
+  const enviandoRef = useRef(false);
 
   async function aoEnviar(evento) {
     evento.preventDefault();
-    if (salvando) return;
+    if (enviandoRef.current) return;
 
     const novosErros = validar(idade, sexo);
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) return;
 
+    enviandoRef.current = true;
     setSalvando(true);
     // salvarCadastro nunca lança erro: devolve true ou false.
     const salvou = await salvarCadastro({ idade: Number(idade), sexo });
@@ -94,15 +109,16 @@ export default function Cadastro() {
             <input
               id="cadastro-idade"
               className="cadastro__entrada"
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={IDADE_MINIMA}
-              max={IDADE_MAXIMA}
-              step="1"
+              pattern="[0-9]*"
+              maxLength={3}
+              autoComplete="off"
               value={idade}
               onChange={(e) => {
-                setIdade(e.target.value);
-                if (erros.idade) setErros((atual) => ({ ...atual, idade: undefined }));
+                const valor = somenteDigitos(e.target.value);
+                setIdade(valor);
+                setErros((atual) => ({ ...atual, idade: erroFaixaIdade(valor) }));
               }}
               aria-invalid={Boolean(erros.idade)}
               aria-describedby={erros.idade ? 'erro-idade' : undefined}
