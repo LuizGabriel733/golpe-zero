@@ -271,3 +271,32 @@
     height: 215px;
   }
 }
+
+/* --- Link discreto para a área administrativa ----------------------------
+   Engrenagem ao lado do selo "SIMULAÇÃO", no topo. Usa a cor de texto
+   secundário da tela (a mesma do subtítulo), apagada (opacity 0.5) e
+   inteira no hover/foco. */
+.home__topo-direita {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.link-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px; /* recuo óptico: o ícone (20px) alinha com a borda do conteúdo */
+  color: #b7d3c8;
+  opacity: 0.5;
+  border-radius: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.link-admin:hover,
+.link-admin:focus-visible {
+  opacity: 1;
+}

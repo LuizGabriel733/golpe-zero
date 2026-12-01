@@ -1,0 +1,243 @@
+/* ==========================================================================
+   admin.css — estilos exclusivos da ÁREA ADMINISTRATIVA (src/pages/Admin.jsx).
+   Segue as variáveis do global.css: alto contraste e bom espaço de toque.
+   ========================================================================== */
+
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 880px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+/* --- Cabeçalho ----------------------------------------------------------- */
+.admin__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.admin__titulo {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--cor-texto);
+}
+
+.admin__voltar {
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+/* --- Cartões ------------------------------------------------------------- */
+.admin__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.admin__login {
+  width: 100%;
+  max-width: 480px;
+  align-self: center;
+}
+
+.admin__subtitulo {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--cor-texto);
+}
+
+.admin__descricao {
+  color: var(--cor-texto-suave);
+}
+
+/* --- Formulários --------------------------------------------------------- */
+.admin__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin__rotulo {
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.admin__entrada {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.5rem 0.9rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  color: var(--cor-texto);
+  background-color: var(--cor-superficie);
+  border: 2px solid var(--cor-texto-suave);
+  border-radius: 12px;
+}
+
+.admin__entrada:focus-visible {
+  border-color: var(--cor-primaria);
+}
+
+/* --- Mensagens ----------------------------------------------------------- */
+.admin__erro {
+  font-weight: 700;
+  color: var(--cor-perigo);
+}
+
+.admin__aviso {
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  color: var(--cor-alerta);
+  background-color: var(--cor-alerta-suave);
+  border-radius: 12px;
+}
+
+.admin__vazio {
+  padding: 1rem 0;
+  font-size: 1.1rem;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* --- Ações do topo (Atualizar / Sair) ------------------------------------ */
+.admin__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* --- Resumo -------------------------------------------------------------- */
+.admin__resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.admin__numero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 14px;
+}
+
+.admin__numero-valor {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--cor-primaria-escura);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin__numero-rotulo {
+  font-size: 0.95rem;
+  color: var(--cor-texto-suave);
+}
+
+/* --- Tabela -------------------------------------------------------------- */
+.admin__tabela-rolagem {
+  overflow-x: auto;
+}
+
+.admin__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin__tabela th,
+.admin__tabela td {
+  padding: 0.7rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--cor-borda);
+  white-space: nowrap;
+}
+
+.admin__tabela th {
+  font-size: 0.95rem;
+  color: var(--cor-texto-suave);
+}
+
+.admin__celula-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.admin__botao {
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+  background-color: var(--cor-superficie);
+  border: 2px solid var(--cor-primaria);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.admin__botao:hover {
+  background-color: #e8f0fd;
+}
+
+.admin__botao--perigo,
+.admin__botao--perigo:hover {
+  color: #ffffff;
+  background-color: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+}
+
+/* --- Zerar todos --------------------------------------------------------- */
+.admin__perigo {
+  border-color: var(--cor-perigo);
+  background-color: var(--cor-perigo-suave);
+}
+
+.admin__perigo .btn {
+  align-self: flex-start;
+}
+
+/* --- Botões desabilitados ------------------------------------------------ */
+.admin .btn:disabled,
+.admin__botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+@media (max-width: 560px) {
+  .admin {
+    padding: 1rem 0.9rem 1.75rem;
+  }
+
+  .admin__cartao {
+    padding: 1.25rem 1rem;
+  }
+
+  .admin__acoes .btn,
+  .admin__perigo .btn {
+    flex: 1;
+    align-self: stretch;
+  }
+}
