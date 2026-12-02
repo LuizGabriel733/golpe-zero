@@ -156,6 +156,47 @@
   /* Vermelho claro (em vez de --cor-perigo) para ter contraste sobre o azul. */
   background-color: #ff8a80;
   box-shadow: 0 0 10px rgba(255, 138, 128, 0.6);
+  /* Estado "fora da detecção"; a animação abaixo acende o ponto quando o feixe passa. */
+  opacity: 0.25;
+  transform: scale(0.8);
+  animation: radar-detectar 4s linear infinite;
+}
+
+/* Anel de "ping" que se expande a partir do ponto a cada detecção. */
+.home__radar-ponto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #ff8a80;
+  opacity: 0;
+  animation: radar-ping 4s linear infinite;
+}
+
+/*
+ * Sincronia com a varredura (4s por volta = 90°/s, sentido horário):
+ * - O feixe é o trecho 0–38° de um conic-gradient "from 135deg", então em
+ *   t = 0 ele cobre 135°–173° (0° = 12h) e a borda dianteira está em 173°.
+ * - Ângulo de cada ponto (centro do ponto em relação ao centro do radar):
+ *     ponto 1 ≈ 317,3°  -> o feixe chega em (317,3 − 173) / 90 ≈ 1,60s
+ *     ponto 2 ≈  69,1°  -> (69,1 + 360 − 173) / 90 ≈ 2,85s
+ *     ponto 3 ≈ 206,6°  -> (206,6 − 173) / 90 ≈ 0,37s
+ * - O delay negativo (tempo − 4s) já começa cada ponto na fase certa, sem
+ *   esperar a primeira volta. No radar menor (215px) os ângulos mudam < 0,5°.
+ */
+.home__radar-ponto--1,
+.home__radar-ponto--1::after {
+  animation-delay: -2.4s;
+}
+
+.home__radar-ponto--2,
+.home__radar-ponto--2::after {
+  animation-delay: -1.15s;
+}
+
+.home__radar-ponto--3,
+.home__radar-ponto--3::after {
+  animation-delay: -3.63s;
 }
 
 .home__radar-ponto--1 {
@@ -171,6 +212,52 @@
 .home__radar-ponto--3 {
   bottom: 20%;
   left: 34%;
+}
+
+/* 0% = instante em que a borda do feixe chega ao ponto. 4% ≈ 0,16s; 41% ≈ 1,5s depois. */
+@keyframes radar-detectar {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.8);
+    box-shadow: 0 0 10px rgba(255, 138, 128, 0.6);
+  }
+  4% {
+    opacity: 1;
+    transform: scale(1.3);
+    box-shadow: 0 0 16px 4px rgba(255, 138, 128, 0.85);
+    animation-timing-function: ease-out; /* volta suave */
+  }
+  41%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+    box-shadow: 0 0 10px rgba(255, 138, 128, 0.6);
+  }
+}
+
+@keyframes radar-ping {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  30%,
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home__radar-ponto {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .home__radar-ponto::after {
+    display: none;
+  }
 }
 
 .home__radar-centro {
@@ -237,7 +324,7 @@
 }
 
 .home__aviso-texto strong {
-  color: var(--cor-texto);
+  color: #ffffff;
   font-weight: 700;
 }
 
