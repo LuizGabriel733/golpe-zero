@@ -237,12 +237,12 @@
 }
 
 .home__aviso-texto strong {
-  color: var(--cor-texto);
+  color: #ffffff;
   font-weight: 700;
 }
 
 .home__aviso-texto span {
-  color: #b0c2dc;
+  color: #ffffff;
 }
 
 .home__acao {
