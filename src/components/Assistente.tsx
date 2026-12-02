@@ -51,7 +51,7 @@ export default function Assistente({ orientacao, onContinuar, rotuloContinuar = 
     return partes.filter(Boolean).join('. ');
   }, [orientacao.titulo, orientacao.texto, orientacao.dica]);
 
-  const { falar, repetir, parar, falando, suportado } = useNarracao({
+  const { falar, repetir, parar, falando, suportado, semVoz } = useNarracao({
     texto: textoFalado,
     audioUrl: orientacao.audioUrl,
   });
@@ -94,6 +94,13 @@ export default function Assistente({ orientacao, onContinuar, rotuloContinuar = 
               <Icone nome="repetir" />
               Repetir áudio
             </Button>
+
+            {/* Sem voz em português (comum no Linux) ou a fala deu erro. */}
+            {semVoz && (
+              <p className="assistente__aviso" role="status">
+                Seu navegador não tem voz em português. Leia o texto acima ou tente pelo celular.
+              </p>
+            )}
           </>
         ) : (
           // Sem suporte a voz: avisamos e o texto continua funcionando normalmente.
