@@ -92,7 +92,9 @@ async function requisitarComoAdmin(caminho, opcoes = {}) {
     throw new SessaoExpiradaError();
   }
   if (!resposta.ok) {
-    throw new Error(`O Supabase respondeu com status ${resposta.status}.`);
+    const erro = new Error(`O Supabase respondeu com status ${resposta.status}.`);
+    erro.status = resposta.status;
+    throw erro;
   }
   return resposta;
 }
@@ -147,12 +149,35 @@ export function logout() {
   }
 }
 
-/** Lista os cadastros, do mais recente para o mais antigo. */
+// O Supabase devolve no máximo 1000 linhas por requisição.
+const TAMANHO_PAGINA = 1000;
+
+/**
+ * Lista TODOS os cadastros, do mais recente para o mais antigo.
+ * Busca em páginas de 1000 (header Range) até vir uma página incompleta.
+ * O "id.desc" desempata registros com o mesmo criado_em, para que nenhum
+ * se repita ou fique de fora entre uma página e outra.
+ */
 export async function listarCadastros() {
-  const resposta = await requisitarComoAdmin(
-    '/rest/v1/cadastros?select=id,idade,sexo,criado_em&order=criado_em.desc'
-  );
-  return resposta.json();
+  const todos = [];
+  for (let inicio = 0; ; inicio += TAMANHO_PAGINA) {
+    let resposta;
+    try {
+      resposta = await requisitarComoAdmin(
+        '/rest/v1/cadastros?select=id,idade,sexo,criado_em&order=criado_em.desc,id.desc',
+        { headers: { 'Range-Unit': 'items', Range: `${inicio}-${inicio + TAMANHO_PAGINA - 1}` } }
+      );
+    } catch (erro) {
+      // 416 = intervalo além do fim (total múltiplo exato de 1000): acabou a lista.
+      if (erro.status === 416 && inicio > 0) break;
+      throw erro;
+    }
+    const pagina = await resposta.json();
+    if (!Array.isArray(pagina)) break;
+    todos.push(...pagina);
+    if (pagina.length < TAMANHO_PAGINA) break;
+  }
+  return todos;
 }
 
 /** Apaga um cadastro pelo id. */

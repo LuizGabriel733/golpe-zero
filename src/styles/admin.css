@@ -146,12 +146,143 @@
   font-weight: 800;
   line-height: 1.2;
   color: var(--cor-primaria-escura);
-  font-variant-numeric: tabular-nums;
 }
 
 .admin__numero-rotulo {
   font-size: 0.95rem;
   color: var(--cor-texto-suave);
+}
+
+/* --- Abas (Dashboard / Cadastros) ---------------------------------------- */
+.admin__abas {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 2px solid var(--cor-borda);
+}
+
+.admin__aba {
+  min-height: 48px;
+  margin-bottom: -2px; /* a borda da aba ativa cobre a linha de baixo */
+  padding: 0.5rem 1.25rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 10px 10px 0 0;
+  cursor: pointer;
+}
+
+.admin__aba:hover {
+  color: var(--cor-primaria-escura);
+  background-color: #e8f0fd;
+}
+
+.admin__aba[aria-selected='true'] {
+  color: var(--cor-primaria-escura);
+  border-bottom-color: var(--cor-primaria);
+}
+
+.admin__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin__painel[hidden] {
+  display: none;
+}
+
+/* --- Dashboard (src/components/DashboardAdmin.jsx) ----------------------- */
+.dash {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transition: opacity 0.2s ease;
+}
+
+/* Atualizando: mantém os números anteriores, só um pouco apagados. */
+.dash--atualizando {
+  opacity: 0.55;
+}
+
+.dash__graficos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dash__grafico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.dash__grafico--largo {
+  grid-column: 1 / -1;
+}
+
+/* Telas estreitas (celular e tablet em pé): um gráfico por linha. */
+@media (max-width: 720px) {
+  .dash__graficos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dash__grafico-titulo {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--cor-texto);
+}
+
+/* Área medida pelo componente: o SVG ocupa exatamente esta largura. */
+.dash__area {
+  width: 100%;
+  min-width: 0;
+}
+
+.dash__area svg {
+  display: block;
+  overflow: visible;
+}
+
+.dash__numeros {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem; /* ~15px */
+  color: var(--cor-texto-suave);
+}
+
+.dash__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dash__amostra {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.dash__vazio {
+  padding: 2rem 1rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
 }
 
 /* --- Tabela -------------------------------------------------------------- */

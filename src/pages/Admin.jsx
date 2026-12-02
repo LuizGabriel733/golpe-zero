@@ -3,8 +3,11 @@
  *
  * Responsabilidade:
  * - Login do administrador (e-mail e senha do Supabase Auth).
- * - Mostrar um resumo dos cadastros anônimos (total, por sexo, média de idade).
- * - Listar os cadastros e permitir apagar um a um ou todos de uma vez.
+ * - Depois do login, duas abas:
+ *   - "Dashboard" (padrão): indicadores e gráficos (src/components/DashboardAdmin.jsx).
+ *   - "Cadastros": tabela com apagar por linha e "Zerar todos".
+ * - As duas abas usam a mesma lista carregada aqui: "Atualizar", apagar e
+ *   zerar refletem nas duas sem recarregar a página.
  *
  * Fica fora do fluxo das simulações. O acesso é pelo ícone discreto de
  * engrenagem no canto da tela inicial.
@@ -16,10 +19,11 @@
  * Estilos exclusivos desta tela: src/styles/admin.css
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import Button from '../components/Button.jsx';
+import DashboardAdmin from '../components/DashboardAdmin.jsx';
 import {
   SessaoExpiradaError,
   apagarCadastro,
@@ -39,6 +43,12 @@ const ROTULOS_SEXO = {
 
 const MENSAGEM_SESSAO_EXPIRADA = 'Sessão expirada. Entre novamente.';
 const PALAVRA_ZERAR = 'ZERAR';
+
+// Abas da tela logada; a primeira abre por padrão.
+const ABAS = [
+  { id: 'dashboard', rotulo: 'Dashboard' },
+  { id: 'cadastros', rotulo: 'Cadastros' },
+];
 
 // Data e hora em pt-BR, no fuso de Manaus.
 const formatoDataHora = new Intl.DateTimeFormat('pt-BR', {
@@ -182,6 +192,8 @@ function PainelAdmin({ aoSair, aoExpirar }) {
   const [ocupado, setOcupado] = useState(false); // apagando ou zerando
   const [textoZerar, setTextoZerar] = useState('');
   const [zerando, setZerando] = useState(false);
+  const [aba, setAba] = useState(ABAS[0].id);
+  const refsAbas = useRef([]);
 
   // Trata erros comuns: sessão expirada volta ao login; o resto vira mensagem.
   const tratarErro = useCallback(
@@ -245,21 +257,19 @@ function PainelAdmin({ aoSair, aoExpirar }) {
     }
   }
 
-  // Resumo: total, contagem por sexo e média de idade.
-  const resumo = useMemo(() => {
-    const porSexo = { feminino: 0, masculino: 0, nao_informado: 0 };
-    let somaIdades = 0;
-    for (const cadastro of cadastros) {
-      if (cadastro.sexo in porSexo) porSexo[cadastro.sexo] += 1;
-      somaIdades += Number(cadastro.idade) || 0;
-    }
-    const total = cadastros.length;
-    const media =
-      total > 0
-        ? (somaIdades / total).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
-        : '—';
-    return { total, porSexo, media };
-  }, [cadastros]);
+  // Abas acessíveis: setas ←/→ (e Home/End) trocam de aba e movem o foco.
+  function aoTeclarAbas(evento) {
+    const atual = ABAS.findIndex((a) => a.id === aba);
+    let proxima = null;
+    if (evento.key === 'ArrowRight') proxima = (atual + 1) % ABAS.length;
+    else if (evento.key === 'ArrowLeft') proxima = (atual - 1 + ABAS.length) % ABAS.length;
+    else if (evento.key === 'Home') proxima = 0;
+    else if (evento.key === 'End') proxima = ABAS.length - 1;
+    if (proxima === null) return;
+    evento.preventDefault();
+    setAba(ABAS[proxima].id);
+    refsAbas.current[proxima]?.focus();
+  }
 
   const podeZerar = textoZerar.trim() === PALAVRA_ZERAR && !ocupado;
 
@@ -280,118 +290,147 @@ function PainelAdmin({ aoSair, aoExpirar }) {
         </p>
       )}
 
-      {/* Resumo */}
-      <section className="admin__resumo" aria-label="Resumo dos cadastros">
-        <div className="admin__numero">
-          <span className="admin__numero-valor">{resumo.total}</span>
-          <span className="admin__numero-rotulo">Total de cadastros</span>
-        </div>
-        <div className="admin__numero">
-          <span className="admin__numero-valor">{resumo.media}</span>
-          <span className="admin__numero-rotulo">Média de idade</span>
-        </div>
-        {Object.entries(ROTULOS_SEXO).map(([valor, rotulo]) => (
-          <div className="admin__numero" key={valor}>
-            <span className="admin__numero-valor">{resumo.porSexo[valor]}</span>
-            <span className="admin__numero-rotulo">{rotulo}</span>
-          </div>
+      {/* Abas */}
+      <div
+        className="admin__abas"
+        role="tablist"
+        aria-label="Seções da área administrativa"
+        onKeyDown={aoTeclarAbas}
+      >
+        {ABAS.map((item, i) => (
+          <button
+            key={item.id}
+            ref={(el) => {
+              refsAbas.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`aba-${item.id}`}
+            className="admin__aba"
+            aria-selected={aba === item.id}
+            aria-controls={`painel-${item.id}`}
+            tabIndex={aba === item.id ? 0 : -1}
+            onClick={() => setAba(item.id)}
+          >
+            {item.rotulo}
+          </button>
         ))}
-      </section>
+      </div>
 
-      {/* Lista */}
-      <section className="admin__cartao" aria-labelledby="titulo-lista">
-        <h2 className="admin__subtitulo" id="titulo-lista">
-          Cadastros
-        </h2>
+      <div
+        role="tabpanel"
+        id="painel-dashboard"
+        aria-labelledby="aba-dashboard"
+        className="admin__painel"
+        hidden={aba !== 'dashboard'}
+        tabIndex={0}
+      >
+        <DashboardAdmin cadastros={cadastros} carregando={carregando} />
+      </div>
 
-        {carregando && cadastros.length === 0 ? (
-          <p className="admin__vazio">Carregando...</p>
-        ) : cadastros.length === 0 ? (
-          <p className="admin__vazio">Nenhum cadastro encontrado</p>
-        ) : (
-          <div className="admin__tabela-rolagem">
-            <table className="admin__tabela">
-              <thead>
-                <tr>
-                  <th scope="col">Data e hora</th>
-                  <th scope="col">Idade</th>
-                  <th scope="col">Sexo</th>
-                  <th scope="col">
-                    <span className="sr-apenas">Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {cadastros.map((cadastro) => (
-                  <tr key={cadastro.id}>
-                    <td>{formatarDataHora(cadastro.criado_em)}</td>
-                    <td>{cadastro.idade}</td>
-                    <td>{ROTULOS_SEXO[cadastro.sexo] || cadastro.sexo}</td>
-                    <td className="admin__celula-acoes">
-                      {confirmandoId === cadastro.id ? (
-                        <>
-                          <button
-                            type="button"
-                            className="admin__botao admin__botao--perigo"
-                            onClick={() => confirmarApagar(cadastro.id)}
-                            disabled={ocupado}
-                          >
-                            Confirmar
-                          </button>
+      <div
+        role="tabpanel"
+        id="painel-cadastros"
+        aria-labelledby="aba-cadastros"
+        className="admin__painel"
+        hidden={aba !== 'cadastros'}
+        tabIndex={0}
+      >
+        {/* Lista */}
+        <section className="admin__cartao" aria-labelledby="titulo-lista">
+          <h2 className="admin__subtitulo" id="titulo-lista">
+            Cadastros
+          </h2>
+
+          {carregando && cadastros.length === 0 ? (
+            <p className="admin__vazio">Carregando...</p>
+          ) : cadastros.length === 0 ? (
+            <p className="admin__vazio">Nenhum cadastro encontrado</p>
+          ) : (
+            <div className="admin__tabela-rolagem">
+              <table className="admin__tabela">
+                <thead>
+                  <tr>
+                    <th scope="col">Data e hora</th>
+                    <th scope="col">Idade</th>
+                    <th scope="col">Sexo</th>
+                    <th scope="col">
+                      <span className="sr-apenas">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cadastros.map((cadastro) => (
+                    <tr key={cadastro.id}>
+                      <td>{formatarDataHora(cadastro.criado_em)}</td>
+                      <td>{cadastro.idade}</td>
+                      <td>{ROTULOS_SEXO[cadastro.sexo] || cadastro.sexo}</td>
+                      <td className="admin__celula-acoes">
+                        {confirmandoId === cadastro.id ? (
+                          <>
+                            <button
+                              type="button"
+                              className="admin__botao admin__botao--perigo"
+                              onClick={() => confirmarApagar(cadastro.id)}
+                              disabled={ocupado}
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              className="admin__botao"
+                              onClick={() => setConfirmandoId(null)}
+                              disabled={ocupado}
+                            >
+                              Cancelar
+                            </button>
+                          </>
+                        ) : (
                           <button
                             type="button"
                             className="admin__botao"
-                            onClick={() => setConfirmandoId(null)}
+                            onClick={() => setConfirmandoId(cadastro.id)}
                             disabled={ocupado}
                           >
-                            Cancelar
+                            Apagar
                           </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="admin__botao"
-                          onClick={() => setConfirmandoId(cadastro.id)}
-                          disabled={ocupado}
-                        >
-                          Apagar
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
-      {/* Zerar todos — separado e protegido pela palavra ZERAR. */}
-      <section className="admin__cartao admin__perigo" aria-labelledby="titulo-zerar">
-        <h2 className="admin__subtitulo" id="titulo-zerar">
-          Zerar todos os cadastros
-        </h2>
-        <p className="admin__descricao">
-          Esta ação apaga todos os cadastros e não pode ser desfeita.
-        </p>
-        <div className="admin__campo">
-          <label className="admin__rotulo" htmlFor="admin-zerar">
-            Para confirmar, digite {PALAVRA_ZERAR}
-          </label>
-          <input
-            id="admin-zerar"
-            className="admin__entrada"
-            type="text"
-            autoComplete="off"
-            value={textoZerar}
-            onChange={(e) => setTextoZerar(e.target.value)}
-            disabled={ocupado}
-          />
-        </div>
-        <Button variant="perigo" onClick={zerarTodos} disabled={!podeZerar}>
-          {zerando ? 'Zerando...' : 'Zerar todos os cadastros'}
-        </Button>
-      </section>
+        {/* Zerar todos — separado e protegido pela palavra ZERAR. */}
+        <section className="admin__cartao admin__perigo" aria-labelledby="titulo-zerar">
+          <h2 className="admin__subtitulo" id="titulo-zerar">
+            Zerar todos os cadastros
+          </h2>
+          <p className="admin__descricao">
+            Esta ação apaga todos os cadastros e não pode ser desfeita.
+          </p>
+          <div className="admin__campo">
+            <label className="admin__rotulo" htmlFor="admin-zerar">
+              Para confirmar, digite {PALAVRA_ZERAR}
+            </label>
+            <input
+              id="admin-zerar"
+              className="admin__entrada"
+              type="text"
+              autoComplete="off"
+              value={textoZerar}
+              onChange={(e) => setTextoZerar(e.target.value)}
+              disabled={ocupado}
+            />
+          </div>
+          <Button variant="perigo" onClick={zerarTodos} disabled={!podeZerar}>
+            {zerando ? 'Zerando...' : 'Zerar todos os cadastros'}
+          </Button>
+        </section>
+      </div>
     </>
   );
 }
