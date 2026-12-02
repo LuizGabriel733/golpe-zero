@@ -1,3 +1,15 @@
+import audioW01 from '../audios/parente_falso/W01.mp3';
+import audioW02 from '../audios/parente_falso/W02.mp3';
+import audioW03 from '../audios/parente_falso/W03.mp3';
+import audioW04 from '../audios/parente_falso/W04.mp3';
+import audioW05 from '../audios/parente_falso/W05.mp3';
+import audioW06 from '../audios/parente_falso/W06.mp3';
+import audioW07 from '../audios/parente_falso/W07.mp3';
+import audioW08 from '../audios/parente_falso/W08.mp3';
+import audioW09A from '../audios/parente_falso/W09A.mp3';
+import audioW09B from '../audios/parente_falso/W09B.mp3';
+import audioW09C from '../audios/parente_falso/W09C.mp3';
+
 /**
  * parenteFalso.ts — ROTEIRO da Fase 1 (mensagem de parente falso).
  *
@@ -18,10 +30,12 @@
  * - ETAPAS ................ cada etapa da conversa, guardada por um "id".
  *
  * Cada ETAPA tem:
+ * - dicas    : ids das dicas do assistente (ver DICAS) mostradas com as mensagens.
  * - mensagens: o que o golpista escreve.
  * - pergunta : a chamada para o usuário decidir.
  * - opcoes   : as respostas possíveis. Cada opção tem:
  *    - rotulo           : texto do botão que o usuário toca.
+ *    - dicas            : ids das dicas (ver DICAS) mostradas após a escolha.
  *    - mensagemEnviada  : texto que aparece como mensagem enviada pelo usuário.
  *    - reacao           : lista de respostas que o golpista dá em seguida.
  *    - tipo             : 'seguro' | 'risco' | 'atencao' (usado pelo assistente).
@@ -51,6 +65,82 @@ export const CONTATO = {
   telefone: '+55 (11) 91234-5678',
   // Texto de "disponibilidade", como nos aplicativos de mensagens.
   disponibilidade: 'online',
+};
+
+/**
+ * Dicas do assistente DURANTE o golpe (W01 a W09C).
+ * Cada dica tem o texto (sempre visível) e a gravação em src/audios/parente_falso.
+ * Elas aparecem em dois momentos:
+ * - "dicas" de uma ETAPA: quando as mensagens do golpista chegam;
+ * - "dicas" de uma OPÇÃO: logo depois que o usuário faz aquela escolha.
+ */
+export const DICAS = {
+  W01: {
+    titulo: 'Primeiro olhar',
+    texto:
+      'O número não está salvo na sua agenda, mas a foto parece familiar. Golpistas pegam fotos públicas de redes sociais para parecerem pessoas próximas logo de cara.',
+    audio: audioW01,
+  },
+  W02: {
+    titulo: 'Sinal clássico',
+    texto:
+      'A história de "troquei de chip / o outro deu problema" é a abertura mais comum desse golpe. Repare que ele ainda nem disse o próprio nome para testar se você vai adivinhar.',
+    audio: audioW02,
+  },
+  W03: {
+    titulo: 'Ótima iniciativa',
+    texto:
+      'Pedir um áudio ou vídeo é uma forma rápida de checar se a voz é realmente da pessoa conhecida.',
+    audio: audioW03,
+  },
+  W04: {
+    titulo: 'Atenção à coerência',
+    texto:
+      'Ele inventa um bloqueio repentino no banco para justificar por que não consegue resolver sozinho e criar um clima de emergência.',
+    audio: audioW04,
+  },
+  W05: {
+    titulo: 'Desculpa pronta',
+    texto:
+      'Quando o golpe exige texto, o golpista sempre tenta fugir de áudio ou ligação. Desconfie se houver resistência em falar ao vivo.',
+    audio: audioW05,
+  },
+  W06: {
+    titulo: 'Excelente movimento',
+    texto:
+      'Usar um canal antigo ou já conhecido que você tem salvo é a melhor maneira de confirmar a história antes de agir.',
+    audio: audioW06,
+  },
+  W07: {
+    titulo: 'Gatilho de urgência e confiança',
+    texto:
+      'Prometer devolver "amanhã cedo" ou falar em "multa/prazo vencendo" pressiona você a transferir rápido sem parar para pensar.',
+    audio: audioW07,
+  },
+  W08: {
+    titulo: 'ALTO RISCO',
+    texto:
+      'Transferir dinheiro para o CPF ou conta de um desconhecido em nome de um "fornecedor" ou "rapaz" é um dos maiores sinais de golpe. Na prática, esse dinheiro vai direto para a conta de um golpista ou "laranja".',
+    audio: audioW08,
+  },
+  W09A: {
+    titulo: 'Você caiu no golpe!',
+    texto:
+      'Em situações reais, transferências via Pix costumam ser imediatas e difíceis de recuperar. Assim que perceber a fraude, registre o boletim de ocorrência e acione o MED (Mecanismo Especial de Devolução) do seu banco o mais rápido possível.',
+    audio: audioW09A,
+  },
+  W09B: {
+    titulo: 'Insistência do golpista',
+    texto:
+      'Quando a vítima cede uma vez, é comum o golpista pedir um segundo valor logo em seguida, aproveitando que a guarda já foi baixada.',
+    audio: audioW09B,
+  },
+  W09C: {
+    titulo: 'Mandou muito bem!',
+    texto:
+      'Você evitou o golpe. Confirmar por outro meio já conhecido e não fazer Pix para terceiros sob pressão corta o golpe antes do prejuízo.',
+    audio: audioW09C,
+  },
 };
 
 /** Primeira orientação do assistente, antes de a conversa começar. */
@@ -86,6 +176,7 @@ export const TOTAL_SITUACOES = 3;
 export const ETAPAS = {
   /* --- Turno 1: a abordagem do número novo ------------------------------ */
   'turno-1': {
+    dicas: ['W01', 'W02'],
     mensagens: [
       'Oi, tudo bem? Salva meu número novo aí, o outro deu problema e tive que trocar o chip hoje.',
     ],
@@ -107,6 +198,7 @@ export const ETAPAS = {
       },
       {
         id: 'desconfiar-pedir-audio',
+        dicas: ['W03'],
         rotulo: 'Desconfiar e pedir um áudio para confirmar',
         mensagemEnviada: 'Oi! Tudo bem, mas quem está falando? Manda um áudio pra eu confirmar.',
         reacao: [],
@@ -124,6 +216,7 @@ export const ETAPAS = {
 
   /* --- Turno 2 (caminho A): o golpista se identifica e conta a desculpa -- */
   'turno-2a': {
+    dicas: ['W04'],
     mensagens: [
       'Sou eu, seu primo Lucas! Nem te conto a correria que tá aqui hoje...',
       'Meu aplicativo do banco bloqueou porque troquei de aparelho e tô precisando pagar uma conta urgente que vence agora.',
@@ -163,6 +256,7 @@ export const ETAPAS = {
 
   /* --- Turno 2 (caminho B): o golpista inventa a desculpa do microfone --- */
   'turno-2b': {
+    dicas: ['W05'],
     mensagens: [
       'Poxa, meu microfone tá ruim nesse aparelho reserva, tô te mandando mensagem da loja ainda...',
       'É o Lucas! Tô numa emergência aqui porque troquei de celular e o banco bloqueou meu acesso por 24h. Preciso muito de uma força sua.',
@@ -185,6 +279,7 @@ export const ETAPAS = {
       },
       {
         id: 'confirmar-numero-antigo',
+        dicas: ['W06', 'W09C'],
         rotulo: 'Insistir em confirmar pelo número antigo',
         mensagemEnviada: 'Vou ligar no seu número antigo primeiro pra confirmar se é você mesmo.',
         reacao: ['Não precisa ligar lá não, o chip já tá cancelado!'],
@@ -208,6 +303,7 @@ export const ETAPAS = {
 
   /* --- Turno 3: o pedido do Pix para a conta de terceiros ---------------- */
   'turno-3': {
+    dicas: ['W07', 'W08'],
     mensagens: [
       'Preciso pagar um boleto de R$ 850,00 agora, senão perco o prazo e pago multa. Você consegue fazer um Pix pra mim? Amanhã cedo, assim que o banco liberar meu app, eu já te devolvo tudo certinho!',
       'Ah, como minha conta tá bloqueada, faz direto pra chave Pix do rapaz que tô pagando, é CPF: 123.456.789-00 (Nome: Carlos Eduardo Silva). Me manda o comprovante aqui assim que fizer, por favor!',
@@ -216,6 +312,7 @@ export const ETAPAS = {
     opcoes: [
       {
         id: 'fazer-pix',
+        dicas: ['W09A', 'W09B'],
         rotulo: 'Aceitar e fazer o Pix',
         mensagemEnviada: 'Beleza, vou abrir o banco aqui e já te mando o comprovante.',
         reacao: [
@@ -239,6 +336,7 @@ export const ETAPAS = {
       },
       {
         id: 'recusar-transferencia',
+        dicas: ['W09C'],
         rotulo: 'Estranhar o nome e recusar transferir',
         mensagemEnviada:
           'Estranho esse Pix no nome de outra pessoa... Não vou transferir sem falar com você por ligação.',

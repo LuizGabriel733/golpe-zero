@@ -22,7 +22,7 @@
  * um botão. Se o navegador não tiver voz, o texto continua funcionando normal.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * Divide textos longos em frases curtas.
@@ -39,13 +39,19 @@ export default function useNarracao({ texto = '', audioUrl }) {
 
   // O navegador oferece voz sintetizada? Se não, escondemos os botões de áudio.
   const suportado = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const usarArquivo = Boolean(audioUrl);
+  // audioUrl pode ser um MP3 só ou uma lista (tocados um depois do outro).
+  const arquivos = useMemo(
+    () => (Array.isArray(audioUrl) ? audioUrl : [audioUrl]).filter(Boolean),
+    [audioUrl],
+  );
+  const usarArquivo = arquivos.length > 0;
 
   /** Interrompe qualquer áudio que esteja tocando. */
   const parar = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
+      audioRef.current = null;
     }
     if (suportado) {
       window.speechSynthesis.cancel();
@@ -57,14 +63,22 @@ export default function useNarracao({ texto = '', audioUrl }) {
   const falar = useCallback(() => {
     parar(); // garante que não fique voz sobreposta
 
-    // 1) Existe MP3 gravado pela equipe? Toca o arquivo.
+    // 1) Existe MP3 gravado pela equipe? Toca o(s) arquivo(s) em sequência.
     if (usarArquivo) {
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
-      audio.onended = () => setFalando(false);
-      audio.onerror = () => setFalando(false);
+      const tocarArquivo = (indice) => {
+        const audio = new Audio(arquivos[indice]);
+        audioRef.current = audio;
+        audio.onended = () => {
+          // Só segue para o próximo se ninguém parou ou trocou o áudio.
+          if (audioRef.current !== audio) return;
+          if (indice + 1 < arquivos.length) tocarArquivo(indice + 1);
+          else setFalando(false);
+        };
+        audio.onerror = () => setFalando(false);
+        audio.play().catch(() => setFalando(false));
+      };
       setFalando(true);
-      audio.play().catch(() => setFalando(false));
+      tocarArquivo(0);
       return;
     }
 
@@ -88,7 +102,7 @@ export default function useNarracao({ texto = '', audioUrl }) {
     });
 
     setFalando(true);
-  }, [parar, suportado, texto, usarArquivo, audioUrl]);
+  }, [parar, suportado, texto, usarArquivo, arquivos]);
 
   /**
    * Repetir é igual a falar, mas existe com nome próprio para o botão
