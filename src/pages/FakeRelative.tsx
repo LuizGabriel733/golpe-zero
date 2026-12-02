@@ -14,6 +14,12 @@
  * - Orientações do áudio .... src/components/Assistente.tsx
  * - Progresso ............... src/components/Progresso.tsx
  *
+ * COMO A CONVERSA AVANÇA (roteiro em "árvore"):
+ * - Cada etapa tem um id. Cada opção diz para onde ir:
+ *   - proximaEtapa: id da próxima etapa; ou
+ *   - desfecho: objeto com os efeitos do fim (alerta, notificação, avatar).
+ * - A conversa começa após a orientação inicial (ver ORIENTACAO_INICIAL).
+ *
  * IMPORTANTE (imersão): a conversa acontece DENTRO da moldura de celular.
  * Para isso, a página usa o layout ".simulacao-layout", que coloca o aparelho
  * de um lado e o painel auxiliar (opções/assistente) do outro. Em telas
@@ -37,9 +43,13 @@ import {
   ETAPAS,
   ORIENTACAO_INICIAL,
   ORIENTACAO_TEXTO_LIVRE,
+  TOTAL_SITUACOES,
 } from '../data/parenteFalso.ts';
 
 import '../styles/simulacao.css';
+
+/** Estado inicial dos efeitos visuais no fim da conversa. */
+const SEM_EFEITOS = { alerta: null, notificacao: null, avatarOculto: false };
 
 /** Horário atual no formato "HH:MM", usado no rodapé dos balões de mensagem. */
 function horaAgora() {
@@ -47,12 +57,15 @@ function horaAgora() {
 }
 
 export default function FakeRelative() {
-  // indice = -1 significa "a conversa ainda não começou".
+  // etapaId = null significa "a conversa ainda não começou".
   // A conversa só começa depois que o usuário fecha a orientação inicial.
-  const [indice, setIndice] = useState(-1);
+  const [etapaId, setEtapaId] = useState(null);
   const [concluidas, setConcluidas] = useState(0);
   const [faseConcluida, setFaseConcluida] = useState(false);
   const [assistente, setAssistente] = useState(ORIENTACAO_INICIAL);
+  const [efeitos, setEfeitos] = useState(SEM_EFEITOS);
+  // 'seguro' ou 'risco': usado para escolher o texto do fim da fase.
+  const [resultado, setResultado] = useState(null);
   const [mensagens, setMensagens] = useState(() => [
     {
       id: 'aviso-inicial',
@@ -75,40 +88,53 @@ export default function FakeRelative() {
     return { id: `msg-${contador.current}`, de, texto, hora: horaAgora(), status };
   }
 
-  const etapaAtual = indice >= 0 ? ETAPAS[indice] : null;
+  const etapaAtual = etapaId ? ETAPAS[etapaId] : null;
 
-  /** Mostra as mensagens da próxima etapa da conversa. */
-  function avancarEtapa() {
-    const proximoIndice = indice + 1;
-    const proxima = ETAPAS[proximoIndice];
-    if (!proxima) return;
+  /** Mostra as mensagens de uma etapa da conversa (pelo seu id). */
+  function mostrarEtapa(id) {
+    const etapa = ETAPAS[id];
+    if (!etapa) return;
 
-    setIndice(proximoIndice);
-    const novas = proxima.mensagens.map((texto) => criarMensagem('contato', texto));
+    setEtapaId(id);
+    const novas = etapa.mensagens.map((texto) => criarMensagem('contato', texto));
     setMensagens((atual) => [...atual, ...novas]);
   }
 
   /** Chamado quando o usuário toca em uma das opções de resposta. */
   function escolher(opcao) {
-    // 1) A escolha do usuário e a reação do golpista entram na conversa.
+    // 1) A escolha do usuário e a(s) reação(ões) do golpista entram na conversa.
     //    Como o golpista responde em seguida, a mensagem já aparece como "lida".
     const novas = [criarMensagem('usuario', opcao.mensagemEnviada, 'lido')];
-    if (opcao.reacao) {
-      novas.push(criarMensagem('contato', opcao.reacao));
-    }
+    const reacoes = Array.isArray(opcao.reacao)
+      ? opcao.reacao
+      : opcao.reacao
+        ? [opcao.reacao]
+        : [];
+    reacoes.forEach((texto) => novas.push(criarMensagem('contato', texto)));
     setMensagens((atual) => [...atual, ...novas]);
 
     // 2) Contabiliza a situação concluída (progresso).
     setConcluidas((total) => total + 1);
 
-    // 3) Abre o assistente educativo explicando a escolha.
-    //    "final" indica que era a última situação da fase.
-    const temProxima = indice + 1 < ETAPAS.length;
+    // 3) Se a escolha encerra a conversa, aplica os efeitos do desfecho
+    //    (alerta vermelho, notificação e/ou avatar escondido).
+    if (opcao.desfecho) {
+      setEfeitos({
+        alerta: opcao.desfecho.alerta || null,
+        notificacao: opcao.desfecho.notificacao || null,
+        avatarOculto: Boolean(opcao.desfecho.avatarOculto),
+      });
+      setResultado(opcao.tipo === 'risco' ? 'risco' : 'seguro');
+    }
+
+    // 4) Abre o assistente educativo explicando a escolha.
+    //    "final" indica que era a última decisão da fase.
     setAssistente({
       ...opcao.orientacao,
       tipo: opcao.tipo,
-      avancar: temProxima,
-      final: !temProxima,
+      avancar: Boolean(opcao.proximaEtapa),
+      final: !opcao.proximaEtapa,
+      proximaEtapa: opcao.proximaEtapa || null,
     });
   }
 
@@ -133,8 +159,8 @@ export default function FakeRelative() {
       setFaseConcluida(true); // mensagem de incentivo no fim da fase
       return;
     }
-    if (orientacaoAtual.avancar) {
-      avancarEtapa();
+    if (orientacaoAtual.proximaEtapa) {
+      mostrarEtapa(orientacaoAtual.proximaEtapa);
     }
   }
 
@@ -150,7 +176,7 @@ export default function FakeRelative() {
           faseAtual={1}
           tituloFase="Fase 1 — Mensagem de um parente falso"
           concluidas={concluidas}
-          total={ETAPAS.length}
+          total={TOTAL_SITUACOES}
         />
 
         {/* Celular (conversa) + painel auxiliar (opções e orientações). */}
@@ -159,6 +185,7 @@ export default function FakeRelative() {
             <SimulacaoMensagens
               contato={CONTATO}
               mensagens={mensagens}
+              efeitos={efeitos}
               onEnviarTexto={enviarTexto}
             />
           </div>
@@ -183,18 +210,23 @@ export default function FakeRelative() {
               />
             )}
 
-            {/* Mensagem de incentivo no fim da Fase 1. */}
+            {/* Mensagem de incentivo no fim da Fase 1.
+                O texto muda conforme o desfecho que o usuário encontrou. */}
             {faseConcluida && (
               <section className="incentivo" aria-label="Fase 1 concluída">
                 <p className="incentivo__selo">
                   <Icone nome="estrela" tamanho={20} />
-                  Fase 1 concluída
+                  {resultado === 'risco' ? 'Fase 1 concluída' : 'Você se protegeu!'}
                 </p>
-                <h2 className="incentivo__titulo">Muito bem! Você terminou a primeira situação.</h2>
+                <h2 className="incentivo__titulo">
+                  {resultado === 'risco'
+                    ? 'Você viu como o golpe acontece — agora já sabe evitá-lo'
+                    : 'Muito bem! Você passou pela conversa em segurança'}
+                </h2>
                 <p className="incentivo__texto">
-                  Você passou por {concluidas} de {ETAPAS.length} situações desta conversa e viu
-                  como confirmar a identidade de alguém antes de enviar dinheiro. Agora vamos
-                  praticar uma ligação de banco falso.
+                  {resultado === 'risco'
+                    ? 'Nesta simulação o dinheiro foi enviado para uma conta laranja e não voltaria. Guarde os sinais que vimos: número novo, urgência, segredo e Pix para outra pessoa.'
+                    : 'Você não enviou dinheiro e confirmou a história por outro caminho. Esse é o jeito mais seguro de agir sempre que alguém pedir dinheiro por mensagem.'}
                 </p>
                 <Button to="/simulacao/banco" bloco>
                   <Icone nome="continuar" tamanho={20} />
