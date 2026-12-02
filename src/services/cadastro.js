@@ -7,10 +7,11 @@
  *   de ambiente vazias, resposta de erro) a função apenas avisa no console
  *   e devolve false. Ela não lança erro.
  *
- * Configuração (arquivo .env.local, que não vai para o Git):
+ * Configuração: arquivo .env na raiz (vai para o Git, com a chave pública):
  *   VITE_SUPABASE_URL=https://<projeto>.supabase.co
- *   VITE_SUPABASE_ANON_KEY=<chave anon pública>
- * O modelo vazio está em .env.example.
+ *   VITE_SUPABASE_ANON_KEY=<chave publishable>
+ * Para usar outros valores só na sua máquina, crie um .env.local (ignorado
+ * pelo Git), que tem prioridade sobre o .env.
  *
  * A chave "anon" é pública por natureza: a tabela tem RLS e só permite INSERT
  * para essa role, então ninguém consegue ler os dados com ela.
