@@ -1,5 +1,7 @@
 /* ==========================================================================
-   home.css — estilos exclusivos da TELA INICIAL (src/pages/Home.jsx).
+   home.css — estilos exclusivos da TELA INICIAL (src/pages/Home.tsx).
+   Está separado do global.css para que cada equipe cuide do seu próprio
+   arquivo sem risco de conflito.
    ========================================================================== */
 
 .home {
