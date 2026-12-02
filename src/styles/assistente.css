@@ -97,6 +97,44 @@
   border-radius: 10px;
 }
 
+/* --- Dicas durante o golpe (src/components/DicasGolpe.tsx) --------------- */
+.dicas-golpe {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem 1.2rem;
+  background-color: var(--cor-superficie);
+  border: 2px solid var(--cor-alerta);
+  border-left-width: 8px;
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.dicas-golpe .assistente__rotulo {
+  color: var(--cor-alerta);
+  background-color: var(--cor-alerta-suave);
+}
+
+.dicas-golpe__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dicas-golpe__item {
+  font-size: 1.02rem;
+  color: var(--cor-texto);
+}
+
+.dicas-golpe__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 /* --- Ajustes para celulares ---------------------------------------------
    Em telas pequenas todos os botões ficam com a largura total: alvos grandes
    e sem dúvida sobre onde tocar. */
@@ -113,7 +151,8 @@
     font-size: 1rem;
   }
 
-  .assistente__acoes .btn {
+  .assistente__acoes .btn,
+  .dicas-golpe__acoes .btn {
     flex: 1 1 100%;
     width: 100%;
   }

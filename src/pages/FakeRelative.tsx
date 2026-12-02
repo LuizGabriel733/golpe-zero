@@ -12,6 +12,7 @@
  * - Aparência do chat ....... src/components/SimulacaoMensagens.tsx
  * - Opções de resposta ...... src/components/Decisoes.tsx (painel fora do celular)
  * - Orientações do áudio .... src/components/Assistente.tsx
+ * - Dicas durante o golpe ... src/components/DicasGolpe.tsx (áudios W01 a W09C)
  * - Progresso ............... src/components/Progresso.tsx
  *
  * COMO A CONVERSA AVANÇA (roteiro em "árvore"):
@@ -35,11 +36,13 @@ import { useRef, useState } from 'react';
 import Assistente from '../components/Assistente.tsx';
 import Button from '../components/Button.tsx';
 import Decisoes from '../components/Decisoes.tsx';
+import DicasGolpe from '../components/DicasGolpe.tsx';
 import Icone from '../components/Icone.tsx';
 import Progresso from '../components/Progresso.tsx';
 import SimulacaoMensagens from '../components/SimulacaoMensagens.tsx';
 import {
   CONTATO,
+  DICAS,
   ETAPAS,
   ORIENTACAO_INICIAL,
   ORIENTACAO_TEXTO_LIVRE,
@@ -64,6 +67,8 @@ export default function FakeRelative() {
   const [faseConcluida, setFaseConcluida] = useState(false);
   const [assistente, setAssistente] = useState(ORIENTACAO_INICIAL);
   const [efeitos, setEfeitos] = useState(SEM_EFEITOS);
+  // Ids das dicas do assistente do momento atual (ver DICAS em parenteFalso.ts).
+  const [dicasIds, setDicasIds] = useState([]);
   // 'seguro' ou 'risco': usado para escolher o texto do fim da fase.
   const [resultado, setResultado] = useState(null);
   const [mensagens, setMensagens] = useState(() => [
@@ -96,6 +101,7 @@ export default function FakeRelative() {
     if (!etapa) return;
 
     setEtapaId(id);
+    setDicasIds(etapa.dicas || []);
     const novas = etapa.mensagens.map((texto) => criarMensagem('contato', texto));
     setMensagens((atual) => [...atual, ...novas]);
   }
@@ -112,6 +118,9 @@ export default function FakeRelative() {
         : [];
     reacoes.forEach((texto) => novas.push(criarMensagem('contato', texto)));
     setMensagens((atual) => [...atual, ...novas]);
+
+    // As dicas passam a ser as da escolha feita (ex.: W03 depois de pedir áudio).
+    setDicasIds(opcao.dicas || []);
 
     // 2) Contabiliza a situação concluída (progresso).
     setConcluidas((total) => total + 1);
@@ -167,6 +176,7 @@ export default function FakeRelative() {
   // As opções só aparecem quando o assistente está fechado, a fase não terminou
   // e existe uma etapa em andamento.
   const mostrarDecisoes = !assistente && !faseConcluida && Boolean(etapaAtual);
+  const dicasAtuais = dicasIds.map((id) => ({ id, ...DICAS[id] }));
 
   return (
     <main className="pagina-simulacao">
@@ -191,6 +201,9 @@ export default function FakeRelative() {
           </div>
 
           <div className="simulacao-layout__painel">
+            {/* Dicas do assistente durante o golpe, com áudio (W01 a W09C). */}
+            {dicasAtuais.length > 0 && <DicasGolpe dicas={dicasAtuais} />}
+
             {/* Assistente educativo com orientação em texto e em áudio. */}
             {assistente && (
               <Assistente
