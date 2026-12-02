@@ -1,0 +1,185 @@
+/* ==========================================================================
+   cadastro.css — estilos exclusivos do CADASTRO ANÔNIMO (src/pages/Cadastro.jsx).
+   Segue o padrão da tela inicial: fonte grande, alto contraste e bastante
+   espaço entre os elementos.
+   ========================================================================== */
+
+.cadastro {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+/* --- Cartão principal ---------------------------------------------------- */
+.cadastro__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 680px;
+  padding: 2.25rem 2rem;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.cadastro__titulo {
+  font-size: 2rem;
+  color: var(--cor-texto);
+  text-align: center;
+}
+
+.cadastro__descricao {
+  font-size: 1.1rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+/* --- Formulário: um campo por linha -------------------------------------- */
+.cadastro__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.cadastro__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* O <fieldset> vem com borda e espaçamento do navegador: zeramos. */
+.cadastro__grupo {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.cadastro__rotulo {
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.cadastro__entrada {
+  width: 100%;
+  max-width: 12rem;
+  min-height: var(--altura-minima-botao);
+  padding: 0.6rem 1rem;
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  background-color: var(--cor-superficie);
+  border: 2px solid var(--cor-texto-suave);
+  border-radius: 12px;
+}
+
+.cadastro__entrada:focus-visible {
+  border-color: var(--cor-primaria);
+}
+
+.cadastro__entrada[aria-invalid='true'] {
+  border-color: var(--cor-perigo);
+}
+
+/* --- Botões de opção única (sexo) ---------------------------------------- */
+.cadastro__opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cadastro__opcao {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--altura-minima-botao);
+  padding: 0.75rem 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+  text-align: center;
+  background-color: var(--cor-superficie);
+  border: 2px solid var(--cor-primaria);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.cadastro__opcao:hover {
+  background-color: #e8f0fd;
+}
+
+/* O círculo do radio fica escondido; o botão inteiro mostra a escolha. */
+.cadastro__opcao input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+/* Foco do teclado visível no botão inteiro. */
+.cadastro__opcao:has(input:focus-visible) {
+  outline: 3px solid var(--cor-primaria);
+  outline-offset: 3px;
+}
+
+.cadastro__opcao--marcada,
+.cadastro__opcao--marcada:hover {
+  color: #ffffff;
+  background-color: var(--cor-primaria);
+}
+
+/* Marca de "escolhido" antes do texto, para não depender só da cor. */
+.cadastro__opcao--marcada span::before {
+  content: '✓ ';
+}
+
+/* --- Mensagens de erro --------------------------------------------------- */
+.cadastro__erro {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cor-perigo);
+}
+
+/* --- Botão principal enquanto salva -------------------------------------- */
+.cadastro .btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+/* --- Ajustes para celulares ---------------------------------------------- */
+@media (max-width: 560px) {
+  .cadastro {
+    padding: 1rem 0.9rem 1.75rem;
+  }
+
+  .cadastro__cartao {
+    gap: 1rem;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .cadastro__titulo {
+    font-size: 1.6rem;
+  }
+
+  .cadastro__entrada {
+    max-width: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .cadastro__cartao {
+    padding: 3rem 2.75rem;
+  }
+}

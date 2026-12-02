@@ -7,13 +7,15 @@
   display: flex;
   justify-content: center;
   padding: 1.5rem 1.25rem 2.5rem;
-  color: #f3faf7;
-  background-color: #071914;
+  color: #ffffff;
+  background-color: var(--cor-primaria-escura);
   background-image:
-    linear-gradient(to right, rgba(64, 214, 148, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(64, 214, 148, 0.08) 1px, transparent 1px),
-    radial-gradient(circle at 50% 24%, rgba(36, 179, 122, 0.16), transparent 60%);
-  background-size: 32px 32px, 32px 32px, 100% 100%;
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.1), transparent 60%),
+    /* #062f73: azul mais profundo, derivado de --cor-primaria-escura (#0842a0) escurecida. */
+    linear-gradient(to bottom, var(--cor-primaria-escura), #062f73);
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
 }
 
 .home__container {
@@ -46,9 +48,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #79f2b8;
-  background-color: rgba(121, 242, 184, 0.14);
-  border: 1px solid rgba(121, 242, 184, 0.28);
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .home__marca-nome {
@@ -62,9 +64,9 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #79f2b8;
-  background-color: rgba(16, 56, 44, 0.85);
-  border: 1px solid rgba(121, 242, 184, 0.25);
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
 }
@@ -83,7 +85,7 @@
 .home__radar-anel {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(121, 242, 184, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .home__radar-anel--externo {
@@ -94,11 +96,12 @@
 .home__radar-anel--medio {
   width: 62%;
   height: 62%;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .home__radar-linha {
   position: absolute;
-  background-color: rgba(121, 242, 184, 0.12);
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .home__radar-linha--horizontal {
@@ -118,11 +121,12 @@
   border-radius: 50%;
   background: conic-gradient(
     from 135deg,
-    rgba(121, 242, 184, 0.28) 0deg 38deg,
+    rgba(255, 255, 255, 0.22) 0deg 38deg,
     transparent 38deg 360deg
   );
-  -webkit-mask-image: radial-gradient(circle, transparent 0 24%, #000 24% 100%);
-  mask-image: radial-gradient(circle, transparent 0 24%, #000 24% 100%);
+  /* Na máscara só o canal alfa importa: qualquer cor opaca dá o mesmo recorte. */
+  -webkit-mask-image: radial-gradient(circle, transparent 0 24%, var(--cor-texto) 24% 100%);
+  mask-image: radial-gradient(circle, transparent 0 24%, var(--cor-texto) 24% 100%);
   animation: radar-girar 4s linear infinite;
   transform-origin: center center;
   will-change: transform;
@@ -148,8 +152,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #d96b6b;
-  box-shadow: 0 0 10px rgba(217, 107, 107, 0.65);
+  /* Vermelho claro (em vez de --cor-perigo) para ter contraste sobre o azul. */
+  background-color: #ff8a80;
+  box-shadow: 0 0 10px rgba(255, 138, 128, 0.6);
 }
 
 .home__radar-ponto--1 {
@@ -176,9 +181,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #062118;
-  background-color: #79f2b8;
-  box-shadow: 0 0 28px rgba(121, 242, 184, 0.45);
+  color: var(--cor-primaria);
+  background-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
 }
 
 /* --- Conteúdo principal --------------------------------------------------- */
@@ -200,7 +205,7 @@
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.45;
-  color: #b7d3c8;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .home__aviso {
@@ -210,8 +215,9 @@
   display: flex;
   align-items: center;
   gap: 0.85rem;
-  background-color: rgba(14, 48, 38, 0.72);
-  border: 1px solid rgba(121, 242, 184, 0.2);
+  background-color: var(--cor-superficie);
+  border: 1px solid transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
 
 .home__aviso-ponto {
@@ -219,7 +225,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #79f2b8;
+  background-color: var(--cor-verde);
 }
 
 .home__aviso-texto {
@@ -231,12 +237,12 @@
 }
 
 .home__aviso-texto strong {
-  color: #ffffff;
+  color: var(--cor-texto);
   font-weight: 700;
 }
 
 .home__aviso-texto span {
-  color: #a8c7bb;
+  color: var(--cor-texto-suave);
 }
 
 .home__acao {
@@ -254,11 +260,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #79f2b8;
-  color: #062118;
+  background-color: #ffffff;
+  color: var(--cor-primaria-escura);
   border: none;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* Sem esta regra, a de cima venceria o hover do global.css (.btn:hover). */
+.home__acao .btn:hover,
+.home__acao .btn:focus-visible,
+.home__acao a:hover,
+.home__acao a:focus-visible,
+.home__acao button:hover,
+.home__acao button:focus-visible {
+  background-color: var(--cor-fundo);
+}
+
+/* Foco visível em branco: o contorno azul do global.css sumiria no fundo azul. */
+.home__acao .btn:focus-visible,
+.home__acao a:focus-visible,
+.home__acao button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
 }
 
 @media (max-width: 420px) {
@@ -270,4 +294,32 @@
     width: 215px;
     height: 215px;
   }
+}
+
+/* --- Link discreto para a área administrativa ----------------------------
+   Engrenagem ao lado do selo "SIMULAÇÃO", no topo. Branca, apagada
+   (opacity 0.5) e inteira no hover/foco. */
+.home__topo-direita {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.link-admin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px; /* recuo óptico: o ícone (20px) alinha com a borda do conteúdo */
+  color: #ffffff;
+  opacity: 0.5;
+  border-radius: 8px;
+  transition: opacity 0.2s ease;
+}
+
+.link-admin:hover,
+.link-admin:focus-visible {
+  opacity: 1;
 }
