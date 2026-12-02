@@ -8,7 +8,7 @@
  * ATENÇÃO (importante para o áudio): o assistente lê em voz alta os campos
  * "titulo", "texto" e "dica" de cada orientação. Se você mudar esses textos,
  * o áudio do assistente muda junto. Os campos "titulo"/"texto"/"dica" também
- * podem ter um "audioUrl" (arquivo MP3) — ver src/hooks/useNarracao.js.
+ * podem ter um "audioUrl" (arquivo MP3) — ver src/hooks/useNarracao.ts.
  *
  * COMO A CONVERSA FUNCIONA (roteiro em forma de "árvore"):
  * - CONTATO ............... dados do falso parente mostrados no cabeçalho do chat.

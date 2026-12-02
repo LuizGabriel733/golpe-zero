@@ -9,8 +9,8 @@
  * - O cadastro público de usuários está desligado; o admin é um usuário do
  *   Supabase Auth listado em public.admins.
  * - RLS: a role "authenticated" só consegue SELECT e DELETE em public.cadastros
- *   se public.is_admin() for verdadeiro. Um usuário que não é admin recebe
- *   lista vazia e não apaga nada.
+ *   se public.is_admin() for verdadeiro. O login verifica essa permissão antes
+ *   de abrir o painel.
  *
  * A sessão (access_token e expiração) fica no sessionStorage, que é apagado
  * quando a aba é fechada. Nunca usamos localStorage para isso.
@@ -18,10 +18,8 @@
  * Usa as mesmas variáveis do cadastro: VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY.
  */
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+import { requisitarSupabase, supabaseConfigurado } from './supabase.js';
 
-const TEMPO_LIMITE_MS = 8000;
 const CHAVE_TOKEN = 'golpezero.admin.token';
 const CHAVE_EXPIRA = 'golpezero.admin.expiraEm'; // milissegundos desde 1970
 
@@ -50,25 +48,6 @@ function gravar(chave, valor) {
   }
 }
 
-// fetch com tempo limite de 8 s.
-async function requisitar(caminho, opcoes = {}) {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    throw new Error('VITE_SUPABASE_URL ou VITE_SUPABASE_ANON_KEY não configuradas.');
-  }
-
-  const controlador = new AbortController();
-  const temporizador = setTimeout(() => controlador.abort(), TEMPO_LIMITE_MS);
-  try {
-    return await fetch(`${SUPABASE_URL}${caminho}`, {
-      ...opcoes,
-      headers: { apikey: SUPABASE_ANON_KEY, ...opcoes.headers },
-      signal: controlador.signal,
-    });
-  } finally {
-    clearTimeout(temporizador);
-  }
-}
-
 // Devolve o token válido ou encerra a sessão e lança SessaoExpiradaError.
 function tokenValido() {
   const token = ler(CHAVE_TOKEN);
@@ -82,7 +61,7 @@ function tokenValido() {
 
 // Requisição autenticada no REST do Supabase (tabela cadastros).
 async function requisitarComoAdmin(caminho, opcoes = {}) {
-  const resposta = await requisitar(caminho, {
+  const resposta = await requisitarSupabase(caminho, {
     ...opcoes,
     headers: { Authorization: `Bearer ${tokenValido()}`, ...opcoes.headers },
   });
@@ -107,12 +86,17 @@ export function temSessao() {
 
 /**
  * Faz login com e-mail e senha.
- * @returns {Promise<'ok' | 'credenciais' | 'falha'>}
+ * @returns {Promise<'ok' | 'credenciais' | 'permissao' | 'falha'>}
  *   'credenciais' = e-mail/senha recusados; 'falha' = rede, tempo esgotado ou configuração.
  */
 export async function login(email, senha) {
+  if (!supabaseConfigurado()) {
+    console.warn('[admin] Configure VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no .env.local.');
+    return 'falha';
+  }
+
   try {
-    const resposta = await requisitar('/auth/v1/token?grant_type=password', {
+    const resposta = await requisitarSupabase('/auth/v1/token?grant_type=password', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: senha }),
@@ -132,8 +116,28 @@ export async function login(email, senha) {
 
     gravar(CHAVE_TOKEN, dados.access_token);
     gravar(CHAVE_EXPIRA, String(expiraEm));
+
+    const verificacao = await requisitarSupabase('/rest/v1/rpc/is_admin', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${dados.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (!verificacao.ok) {
+      logout();
+      console.warn(`[admin] Não foi possível confirmar a permissão: HTTP ${verificacao.status}.`);
+      return 'falha';
+    }
+    if ((await verificacao.json()) !== true) {
+      logout();
+      return 'permissao';
+    }
+
     return 'ok';
   } catch (erro) {
+    logout();
     console.warn('[admin] Falha no login:', erro?.name === 'AbortError' ? 'tempo esgotado' : erro?.message);
     return 'falha';
   }
@@ -173,7 +177,9 @@ export async function listarCadastros() {
       throw erro;
     }
     const pagina = await resposta.json();
-    if (!Array.isArray(pagina)) break;
+    if (!Array.isArray(pagina)) {
+      throw new Error('Resposta inválida ao carregar os cadastros.');
+    }
     todos.push(...pagina);
     if (pagina.length < TAMANHO_PAGINA) break;
   }

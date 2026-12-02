@@ -11,12 +11,10 @@
  *   na barra do navegador — sem recarregar a página.
  *
  * Fluxo do aplicativo:
- * "/" (tela inicial) -> "/cadastro" (cadastro anônimo) ->
- * "/simulacao/parente" (Fase 1) -> "/simulacao/banco" (Fase 2) ->
- * "/conclusao" (encerramento).
- *
- * Fora do fluxo: "/admin" (área administrativa), acessada pelo ícone discreto
- * de engrenagem no canto da tela inicial.
+ * "/" (tela inicial) -> "/cadastro" (cadastro opcional) ->
+ * "/simulacao/parente" (Fase 1) ->
+ * "/simulacao/banco" (Fase 2) -> "/conclusao" (encerramento).
+ * "/admin" abre o painel administrativo fora do fluxo da atividade.
  *
  * Onde fica cada parte:
  * - Tela inicial ......... src/pages/Home.tsx
@@ -32,11 +30,11 @@
 
 import { Routes, Route, Navigate } from 'react-router-dom';
 
-import Cadastro from './pages/Cadastro.jsx';
-import Admin from './pages/Admin.jsx';
 import Home from './pages/Home.tsx';
+import Cadastro from './pages/Cadastro.jsx';
 import FakeRelative from './pages/FakeRelative.tsx';
 import FakeBank from './pages/FakeBank.tsx';
+import Admin from './pages/Admin.jsx';
 import TelaConclusao from './components/TelaConclusao.tsx';
 
 export default function App() {
@@ -45,8 +43,7 @@ export default function App() {
       {/* Endereço "/" — Tela inicial (página de abertura do aplicativo). */}
       <Route path="/" element={<Home />} />
 
-      {/* Endereço "/cadastro" — cadastro anônimo (idade e sexo) para estatística.
-          Sempre segue para "/simulacao/parente", mesmo se o envio falhar. */}
+      {/* Cadastro anônimo e opcional, usado apenas para métricas. */}
       <Route path="/cadastro" element={<Cadastro />} />
 
       {/* Endereço "/simulacao/parente" — Fase 1: mensagem de parente falso.
@@ -60,8 +57,7 @@ export default function App() {
       {/* Endereço "/conclusao" — tela de encerramento da atividade. */}
       <Route path="/conclusao" element={<TelaConclusao />} />
 
-      {/* Endereço "/admin" — área administrativa (login + consulta e exclusão
-          dos cadastros anônimos). Fora do fluxo das simulações. */}
+      {/* Painel de métricas e cadastros, protegido por autenticação e RLS. */}
       <Route path="/admin" element={<Admin />} />
 
       {/* Endereço desconhecido: volta automaticamente para a tela inicial. */}

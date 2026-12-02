@@ -11,6 +11,9 @@ dist-ssr
 .idea
 .DS_Store
 *.local
+.env
+.env.*
+!.env.example
 
 # Logs
 *.log

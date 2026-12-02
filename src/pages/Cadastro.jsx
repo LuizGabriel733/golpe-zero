@@ -6,9 +6,8 @@
  * - NÃO pedir nome nem nenhum outro dado pessoal.
  * - Enviar as respostas pelo serviço src/services/cadastro.js.
  *
- * Regra importante: a pessoa NUNCA fica travada por causa da métrica.
- * Se o envio der certo ou falhar (sem internet, tempo esgotado, configuração
- * ausente), a tela segue do mesmo jeito para "/simulacao/parente".
+ * Regra importante: a pessoa pode tentar salvar ou seguir sem cadastro.
+ * Se o envio falhar, a tela informa o problema e oferece as duas opções.
  *
  * Estilos exclusivos desta tela: src/styles/cadastro.css
  */
@@ -67,6 +66,7 @@ export default function Cadastro() {
   const [idade, setIdade] = useState('');
   const [sexo, setSexo] = useState('');
   const [erros, setErros] = useState({});
+  const [erroEnvio, setErroEnvio] = useState('');
   const [salvando, setSalvando] = useState(false);
   // Trava imediata contra duplo clique: o estado "salvando" só muda na próxima
   // renderização, então dois cliques seguidos poderiam passar antes dela.
@@ -85,7 +85,12 @@ export default function Cadastro() {
     // salvarCadastro nunca lança erro: devolve true ou false.
     const salvou = await salvarCadastro({ idade: Number(idade), sexo });
     if (!salvou) {
-      console.warn('[cadastro] Não foi possível salvar. Seguindo para a simulação.');
+      enviandoRef.current = false;
+      setSalvando(false);
+      setErroEnvio(
+        'Não foi possível registrar as métricas agora. Você pode tentar novamente ou seguir sem cadastro.'
+      );
+      return;
     }
     navigate('/simulacao/parente');
   }
@@ -97,10 +102,15 @@ export default function Cadastro() {
           Antes de começar
         </h1>
         <p className="cadastro__descricao">
-          Suas respostas são anônimas e servem só para estatística. Não pedimos o seu nome.
+          Se quiser, informe idade e sexo para estatísticas anônimas. Não pedimos seu nome e você pode pular.
         </p>
 
         <form className="cadastro__formulario" onSubmit={aoEnviar} noValidate>
+          {erroEnvio && (
+            <p className="cadastro__erro" role="alert">
+              {erroEnvio}
+            </p>
+          )}
           {/* Campo 1: idade */}
           <div className="cadastro__campo">
             <label className="cadastro__rotulo" htmlFor="cadastro-idade">
@@ -169,6 +179,14 @@ export default function Cadastro() {
 
           <Button type="submit" bloco disabled={salvando}>
             {salvando ? 'Salvando...' : 'Salvar e começar'}
+          </Button>
+          <Button
+            variant="secundario"
+            bloco
+            disabled={salvando}
+            onClick={() => navigate('/simulacao/parente')}
+          >
+            Continuar sem cadastro
           </Button>
         </form>
       </section>

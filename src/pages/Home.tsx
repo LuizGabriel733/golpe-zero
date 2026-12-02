@@ -4,11 +4,10 @@
  * Responsabilidade:
  * - Apresentar o projeto e explicar, em poucas palavras, o que o usuário vai fazer.
  * - Convidar o usuário a começar por meio de um único botão bem grande.
- * - Manter a tela simples, sem formulários, sem login e sem menus complexos.
+ * - Manter a tela simples, sem formulário ou login na página inicial.
  *
  * Navegação:
- * - O botão principal aponta para "/cadastro" (cadastro anônimo) usando o <Button to="...">;
- *   de lá a pessoa segue para "/simulacao/parente" (primeira simulação).
+ * - O botão principal aponta para o cadastro opcional; a engrenagem abre /admin.
  */
 
 import { Link } from 'react-router-dom';

@@ -4,22 +4,24 @@ Aplicativo web educativo e gamificado que ensina **pessoas idosas** a reconhecer
 golpes digitais comuns, como a mensagem de um "parente falso" pedindo dinheiro e
 a ligação de um suposto funcionário do banco.
 
-O usuário passa por situações **fictícias**, sem risco, sem cadastro e sem informar
-nenhum dado pessoal.
+O usuário passa por situações **fictícias** e pode, opcionalmente, informar idade e
+sexo para métricas anônimas. Nome, senha e dados bancários nunca são solicitados.
 
 ---
 
 ## 1. Descrição do projeto
 
-O aplicativo é um site estático (roda 100% no navegador, sem backend) dividido em
-quatro telas:
+O aplicativo roda no navegador e usa o Supabase para armazenar métricas anônimas e
+oferecer uma área administrativa autenticada:
 
 | Endereço | Tela | Situação |
 | --- | --- | --- |
 | `/` | Tela inicial | Apresentação do projeto e convite para começar |
+| `/cadastro` | Cadastro opcional | Idade e sexo para métricas anônimas |
 | `/simulacao/parente` | Fase 1 | Mensagem de um parente falso pedindo dinheiro |
 | `/simulacao/banco` | Fase 2 | Ligação de um banco falso pedindo dados |
 | `/conclusao` | Encerramento | Resumo do que se aprendeu e opção de refazer |
+| `/admin` | Área administrativa | Dashboard e gerenciamento dos cadastros |
 
 As duas simulações estão **completas**. Cada fase tem início, desenvolvimento e
 conclusão, com um assistente educativo que explica cada decisão em texto e em áudio.
@@ -30,18 +32,18 @@ conclusão, com um assistente educativo que explica cada decisão em texto e em 
 
 - **[React](https://react.dev/)** — construção das telas com componentes.
 - **[Vite](https://vitejs.dev/)** — servidor de desenvolvimento e build.
-- **JavaScript (JSX)** — sem TypeScript.
+- **TypeScript/TSX e JavaScript/JSX** — telas e serviços do projeto.
 - **CSS puro** — sem frameworks visuais (nenhum Bootstrap, Tailwind etc.).
 - **[React Router](https://reactrouter.com/)** — navegação entre as telas.
 - **SpeechSynthesis** — API nativa do navegador usada para ler as orientações em
   voz alta (sem serviços externos de voz).
-- **Reprodução de MP3** — durante a ligação, o áudio do golpista pode ser um
-  arquivo `.mp3` (em `public/audio/`) ou, na falta dele, a própria voz do
-  navegador. A troca de saída de áudio (viva-voz) usa `setSinkId` quando o
-  navegador oferece esse recurso.
+- **Reprodução de MP3** — durante a ligação, o áudio do golpista usa arquivos
+  `.mp3` importados em `src/audios/`; se a reprodução falhar, a transcrição
+  continua disponível na tela.
+- **Supabase** — banco de dados, autenticação administrativa e políticas RLS.
 
-Nenhuma outra biblioteca é usada: sem APIs externas, sem banco de dados, sem
-autenticação.
+O cadastro é opcional. Sem configuração do Supabase, as simulações continuam
+disponíveis, mas as métricas não são gravadas e o painel administrativo não conecta.
 
 ---
 
@@ -86,28 +88,66 @@ Outros comandos disponíveis:
 | `npm run build` | Gera a versão final otimizada na pasta `dist/` |
 | `npm run preview` | Testa localmente a versão gerada pelo `build` |
 
+### Configurar banco de dados e painel administrativo
+
+1. Copie `.env.example` para `.env.local` e preencha as credenciais públicas do
+   projeto Supabase:
+
+   ```text
+   VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+   VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA_ANON
+   ```
+
+   No PowerShell, copie o modelo com `Copy-Item .env.example .env.local`.
+   **Nunca** use a chave `service_role` no navegador nem a envie ao Git.
+
+2. No editor SQL do Supabase, execute [`supabase/schema.sql`](supabase/schema.sql).
+   O script cria as tabelas `cadastros` e `admins`, valida os dados e aplica RLS:
+   visitantes podem inserir métricas, mas somente administradores podem consultá-las
+   ou apagá-las.
+
+3. Crie o usuário administrador em **Authentication → Users** no Supabase. Depois,
+   autorize seu ID executando no editor SQL, substituindo o e-mail:
+
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'admin@example.com'
+   on conflict do nothing;
+   ```
+
+4. Reinicie `npm run dev`. O link de engrenagem na tela inicial abre `/admin`.
+   Use o mesmo e-mail e senha do usuário criado no Supabase.
+
+O cadastro coleta somente idade e sexo, não exige nome e pode ser pulado. Se o
+banco estiver indisponível, a tela informa que a métrica não foi salva e permite
+tentar novamente ou seguir sem cadastro.
+
 ---
 
 ## 6. Fluxo da atividade
 
 ```text
 Tela inicial (/)
-   │  botão "Começar simulação"
+   │  botão "Começar"
+   ▼
+Cadastro opcional (/cadastro)
+   │  registrar idade/sexo ou continuar sem cadastro
    ▼
 FASE 1 — Parente falso (/simulacao/parente)
-   │  3 situações com escolhas + assistente educativo em texto e áudio
-   │  ao final: mensagem de incentivo
+   │  até 3 decisões com caminhos seguros e de risco + assistente educativo
+   │  cada caminho termina com uma explicação e mensagem de incentivo
    ▼
 FASE 2 — Banco falso (/simulacao/banco)
-   │  4 situações com escolhas + assistente educativo em texto e áudio
+   │  ligação com escolhas ramificadas + assistente educativo
    │  ao final: mensagem de incentivo
    ▼
 Tela de conclusão (/conclusao)
        "Refazer a atividade" volta para a Fase 1 (recomeça do zero)
 ```
 
-O usuário nunca é punido: **todas as escolhas avançam a história** e geram uma
-explicação educativa. O objetivo é ensinar, não reprovar.
+O usuário nunca é punido: **todas as escolhas geram uma explicação educativa**.
+Algumas escolhas encerram a conversa simulada para mostrar o resultado do golpe.
+O objetivo é ensinar, não reprovar.
 
 ---
 
@@ -119,14 +159,17 @@ golpe-zero/
 ├── package.json            # Dependências e comandos do projeto
 ├── vite.config.ts          # Configuração do Vite (porta 5173, plugin do React)
 ├── README.md               # Este arquivo
-├── public/
-│   └── audio/              # Arquivos MP3 das falas (veja a seção 11)
+├── .env.example            # Modelo sem credenciais para configurar o Supabase
+├── supabase/
+│   └── schema.sql          # Tabelas, validações e políticas RLS
 └── src/
     ├── main.tsx            # Ponto de entrada: liga o React ao HTML e ativa o React Router
     ├── App.tsx             # Define as ROTAS (qual página aparece em cada endereço)
     ├── data/               # SOMENTE CONTEÚDO (textos, diálogos e orientações)
     │   ├── parenteFalso.ts # Roteiro da Fase 1 (mensagens do golpista + opções)
-    │   └── bancoFalso.ts   # Roteiro da Fase 2 (falas + opções + audioUrl)
+    │   └── bancoFalso.ts   # Roteiro da Fase 2 (transcrições e imports de áudio)
+    ├── audios/
+    │   └── banco_falso/    # Gravações importadas pelo roteiro da ligação
     ├── hooks/              # Comportamento reutilizável
     │   ├── useNarracao.ts     # Áudio do assistente (SpeechSynthesis ou MP3)
     │   ├── useAudioLigacao.ts # Áudio da ligação (autoplay, silenciar, viva-voz)
@@ -138,13 +181,19 @@ golpe-zero/
     │   ├── Progresso.tsx   # Indicador de fase, progresso e situações concluídas
     │   ├── BarraStatus.tsx # Barra de status do celular (hora, sinal, Wi-Fi, bateria)
     │   ├── Decisoes.tsx    # Painel com a pergunta e as opções (FORA do celular)
+    │   ├── DashboardAdmin.jsx # Gráficos e indicadores do painel
     │   ├── SimulacaoMensagens.tsx # App de mensagens dentro de um celular (Fase 1)
     │   ├── SimulacaoLigacao.tsx   # Tela de chamada de celular (Fase 2)
     │   └── TelaConclusao.tsx      # Tela de encerramento
     ├── pages/              # Uma tela por arquivo
     │   ├── Home.tsx        # Tela inicial
+    │   ├── Cadastro.jsx    # Cadastro anônimo opcional
+    │   ├── Admin.jsx       # Login, dashboard e gerenciamento
     │   ├── FakeRelative.tsx# Fase 1 — LÓGICA da simulação de mensagens
     │   └── FakeBank.tsx    # Fase 2 — LÓGICA da simulação de ligação
+    ├── services/           # Integração REST, cadastro e autenticação Supabase
+    ├── utils/
+    │   └── metricas.js     # Cálculos do dashboard
     └── styles/
         ├── global.css      # Reinicialização, variáveis de cor e estilos do botão
         ├── home.css        # Estilos da tela inicial
@@ -173,15 +222,15 @@ Assim, **mudar um diálogo não mexe no visual**, e **mudar o visual não mexe n
 Cada fase funciona como um "roteiro em etapas". As etapas ficam em `src/data/` e a
 página apenas percorre a lista, uma a uma.
 
-**Fase 1 — `src/data/parenteFalso.ts`** (3 etapas)
-Cada etapa tem as mensagens recebidas, uma pergunta e as opções de resposta.
-Ao tocar em uma opção, a escolha do usuário e a reação do golpista entram na
-conversa, e o assistente educativo abre explicando o que aquela escolha significa.
+**Fase 1 — `src/data/parenteFalso.ts`** (até 3 decisões)
+As etapas formam caminhos: cada opção aponta para outra etapa ou para um desfecho.
+Ao tocar em uma opção, as mensagens aparecem no chat e o assistente explica a
+decisão antes de avançar ou concluir.
 
-**Fase 2 — `src/data/bancoFalso.ts`** (4 etapas)
-Mesma ideia, mas em formato de ligação: o falso atendente fala, e o usuário decide
-como responder. As situações são: movimentação suspeita, pedido de dados pessoais,
-pedido de senha/código e convite para uma suposta "conta segura".
+**Fase 2 — `src/data/bancoFalso.ts`** (ligação ramificada)
+O falso atendente fala, e o usuário decide como responder. Os trechos e transcrições
+se conectam em caminhos de simulação sobre operações suspeitas, pedidos de dados e
+códigos de confirmação.
 
 ### Interface imersiva (moldura de celular)
 
@@ -236,9 +285,11 @@ O campo `tipo` define como o **assistente** se apresenta:
    - Fase 1 → `src/data/parenteFalso.ts`
    - Fase 2 → `src/data/bancoFalso.ts`
 2. Edite os textos:
-   - `CONTATO` / `BANCO` — nome fictício, avatar/atendente e avisos do cabeçalho.
+   - `CONTATO` / `BANCO` — nome fictício, atendente e avisos do cabeçalho.
    - `ORIENTACAO_INICIAL` — primeira explicação do assistente.
-   - `ETAPAS` — as mensagens (ou falas) e as opções de cada situação.
+   - Fase 1: `ETAPAS` — mensagens, decisões e desfechos.
+   - Fase 2: `TRECHOS` — transcrições associadas aos MP3; as decisões ficam em
+     `OPCOES`, em `src/pages/FakeBank.tsx`.
 3. Salve. O navegador atualiza sozinho (`npm run dev` já está rodando).
 
 Você não precisa mexer em nenhum componente: a tela lê os textos automaticamente.
@@ -250,8 +301,8 @@ Você não precisa mexer em nenhum componente: a tela lê os textos automaticame
 
 ## 10. Como adicionar novas decisões (opções)
 
-Dentro de qualquer etapa, o campo `opcoes` é uma lista. Para criar uma nova opção,
-copie uma existente e ajuste os textos:
+Na Fase 1, dentro de cada etapa, o campo `opcoes` é uma lista. Para criar uma nova
+opção, copie uma existente e ajuste os textos:
 
 ```js
 {
@@ -273,47 +324,46 @@ Regras importantes:
 - **Use um `id` que ainda não exista** na mesma fase (é o que o React usa na lista).
 - Toda opção precisa ter `rotulo`, `mensagemEnviada`, `tipo` e `orientacao`.
 - `reacao` é opcional.
-- Não é preciso criar "caminhos sem volta": todas as opções continuam para a próxima
-  etapa, mantendo a ideia de ensinar sem punir.
+- Na Fase 1, use `proximaEtapa` para continuar ou `desfecho` para concluir o caminho.
+  Cada opção continua educativa, mesmo quando encerra a conversa simulada.
 
-Para **adicionar uma nova situação inteira**, copie um objeto de `ETAPAS` e cole no
-fim da lista. O indicador de progresso (`3 de 3`, `4 de 4`) se ajusta sozinho, pois
-ele conta os itens de `ETAPAS`.
+Para adicionar ou alterar um caminho da Fase 1, ajuste as etapas e os destinos
+(`proximaEtapa` ou `desfecho`) em `ETAPAS`. Mantenha cada caminho com no máximo três
+decisões, conforme o progresso apresentado na simulação.
 
 ---
 
 ## 11. Como adicionar e substituir os áudios
 
-Todos os áudios ficam na pasta **`public/audio/`** (já criada no projeto). É de lá que
-o navegador busca os arquivos MP3 — nenhum código precisa ser alterado para trocá-los.
+Os áudios da ligação ficam em **`src/audios/banco_falso/`** e são importados por
+`src/data/bancoFalso.ts`. Assim o Vite inclui os arquivos no build.
 
-### Nomes dos arquivos da ligação (Fase 2)
+### Áudios existentes (Fase 2)
 
-Cada etapa da ligação aponta para um arquivo por meio do campo `audioUrl`:
+O roteiro usa estes trechos:
 
-| Etapa (Fase 2) | Arquivo esperado |
+| Trecho | Arquivo |
 | --- | --- |
-| 1 — movimentação suspeita | `public/audio/banco-etapa-1.mp3` |
-| 2 — pedido de dados pessoais | `public/audio/banco-etapa-2.mp3` |
-| 3 — pedido de senha/código | `public/audio/banco-etapa-3.mp3` |
-| 4 — "conta segura" | `public/audio/banco-etapa-4.mp3` |
+| 1A, 1B, 1C | `1A.mp3`, `1B.mp3`, `1C.mp3` |
+| 2A, 2B, 2C | `2A.mp3`, `2B.mp3`, `2C.mp3` |
+| 3A, 3C | `3A.mp3`, `3C.mp3` |
 
 ### Adicionar um áudio
 
 1. Grave ou escolha o arquivo MP3.
-2. Copie-o para `public/audio/` com o nome certo (ex.: `banco-etapa-1.mp3`).
-3. Pronto: ao atender a ligação, esse MP3 já toca automaticamente.
+2. Salve-o em `src/audios/banco_falso/` e importe-o em `src/data/bancoFalso.ts`.
+3. Associe o import ao trecho correto no roteiro.
 
 ### Substituir um áudio existente
 
-Basta **colocar o novo MP3 com o mesmo nome**, sobrepondo o antigo. Nenhuma linha de
-código precisa mudar.
+Substitua o arquivo mantendo o mesmo nome. O Vite usará a gravação atualizada no
+próximo build.
 
-### Quando o arquivo não existe
+### Quando o áudio não pode ser reproduzido
 
-Se o MP3 não estiver na pasta, a simulação **não quebra**: o texto daquela etapa é
-lido pela voz do próprio navegador (SpeechSynthesis). Assim, o projeto funciona mesmo
-antes de a equipe gravar as vozes.
+Os MP3 são importados pelo código e precisam existir para o build. Se a reprodução
+falhar no navegador, a simulação mostra a transcrição e permite continuar sem som ou
+tentar reproduzir novamente.
 
 > **Dica:** grave em português do Brasil, fale um pouco mais devagar e mantenha cada
 > arquivo leve (poucos segundos) para carregar rápido em celulares.
@@ -342,26 +392,19 @@ Sem `audioUrl`, o assistente continua usando a voz do navegador. O áudio do ass
 
 Cada fala é apenas um texto nos arquivos de `src/data/` — não há código envolvido.
 
-**Fase 2 — `src/data/bancoFalso.ts`:** cada etapa tem a lista `falas`:
+**Fase 2 — `src/data/bancoFalso.ts`:** cada trecho de áudio tem uma transcrição em
+`TRECHOS`; as escolhas e destinos ficam em `OPCOES`, em `src/pages/FakeBank.tsx`.
 
 ```js
-{
-  id: 'movimentacao',
-  audioUrl: '/audio/banco-etapa-1.mp3', // opcional
-  falas: [
-    'Boa tarde! Eu falo do setor de segurança...',
-    'Identificamos uma compra suspeita de R$ 2.400...',
-  ],
-  pergunta: 'Como você responde?',
-  opcoes: [ /* ... */ ],
-}
+TRECHOS['1A'] = {
+  audio: audio1A,
+  texto: 'Transcrição exibida na tela durante a gravação.',
+};
 ```
 
-- **Editar** uma fala: mude o texto dentro de `falas`.
-- **Acrescentar** uma fala: adicione uma nova linha na lista `falas`.
-- **Remover** uma fala: apague a linha.
-- Todas as falas da etapa são lidas em sequência. Se você usar um MP3, o arquivo
-  deve conter **todas as falas daquela etapa** (é o que o usuário vai ouvir).
+- **Editar** uma fala: altere a transcrição correspondente e, se necessário, o MP3.
+- **Acrescentar** um trecho: importe o MP3, adicione uma entrada em `TRECHOS` e
+  configure seus destinos e opções em `FakeBank.tsx`.
 
 **Fase 1 — `src/data/parenteFalso.ts`:** use a lista `mensagens` da etapa, seguindo a
 mesma ideia (as mensagens recebidas aparecem como balões brancos no celular).
@@ -381,20 +424,14 @@ dentro de um clique do usuário**. Para respeitar isso:
    **opções de resposta ficam escondidas**: o usuário só decide depois de ouvir.
 4. Quando o áudio termina, as **opções daquela etapa são liberadas**.
 
-Se o MP3 não puder ser reproduzido (não existe, falhou ao carregar ou o navegador
-bloqueou), o sistema:
-
-- tenta automaticamente a **voz do navegador**; e
-- se ainda assim não for possível, mostra uma **mensagem simples** com o botão
-  **"Tentar novamente"**, sem travar a simulação.
+Se o MP3 falhar ao carregar ou o navegador bloquear a reprodução, o sistema mostra
+uma mensagem com **"Tentar novamente"** ou **"Continuar pela transcrição"**.
 
 Outros comportamentos importantes:
 
 - **Encerrar a ligação** interrompe o áudio imediatamente.
-- **Silenciar** controla o som do atendente (no MP3, deixa o áudio mudo; na voz do
-  navegador, encerra a fala — o texto continua visível nas legendas).
-- **Viva-voz** alterna a saída de áudio quando o navegador oferece esse recurso
-  (`setSinkId`); quando não oferece, o botão aparece desativado.
+- **Silenciar** controla o som do MP3; a transcrição continua visível.
+- **Viva-voz** aparece desativado nesta versão.
 - **Nunca tocam dois áudios ao mesmo tempo**: começar um novo sempre interrompe o
   anterior.
 
@@ -404,16 +441,13 @@ O código fica em [useAudioLigacao.ts](src/hooks/useAudioLigacao.ts).
 
 ## 14. Como adicionar novas etapas à ligação
 
-1. Abra `src/data/bancoFalso.ts`.
-2. Copie um objeto de `ETAPAS` e cole no fim da lista. Ajuste:
-   - `id` — use um nome novo e único.
-   - `audioUrl` — o MP3 da nova etapa (ou remova para usar a voz do navegador).
-   - `falas` — o que o falso atendente fala.
-   - `pergunta` e `opcoes` — as decisões do usuário.
-3. (Opcional) Grave o MP3 com o nome escolhido e coloque em `public/audio/`.
+1. Coloque o MP3 em `src/audios/banco_falso/` e importe-o em
+   `src/data/bancoFalso.ts`.
+2. Adicione a gravação e sua transcrição em `TRECHOS`.
+3. Configure as opções e os destinos do fluxo em `src/pages/FakeBank.tsx`.
 
-Não é preciso mexer em nenhum componente: a página percorre a lista sozinha e o
-indicador de progresso ("x de y") se ajusta automaticamente.
+O fluxo da ligação é definido explicitamente em `FakeBank.tsx`; confira os caminhos
+existentes antes de adicionar um novo trecho.
 
 ---
 
@@ -450,7 +484,16 @@ O projeto segue os mesmos cuidados da tela inicial:
 2. Abra **http://localhost:5173** e siga esta lista:
 
 **Tela inicial**
-- [ ] O botão "Começar simulação" abre a Fase 1.
+- [ ] "Começar" abre o cadastro opcional.
+- [ ] "Continuar sem cadastro" inicia a Fase 1.
+- [ ] O link de engrenagem abre `/admin`.
+
+**Cadastro e métricas**
+- [ ] Idade fora da faixa de 1 a 120 é recusada; sexo pode ser "Prefiro não informar".
+- [ ] Sem configuração ou conexão do Supabase, aparece aviso e a simulação continua
+      disponível sem salvar a métrica.
+- [ ] Com o Supabase configurado, o cadastro aparece no painel de administração.
+- [ ] O painel exige login Supabase e só permite acesso a usuários autorizados por RLS.
 
 **Fase 1 — Parente falso (dentro da moldura de celular)**
 - [ ] A conversa aparece DENTRO de um celular, com barra de status (hora, sinal,
@@ -461,7 +504,7 @@ O projeto segue os mesmos cuidados da tela inicial:
       e NÃO dentro da tela do celular.
 - [ ] No celular real não há rolagem horizontal.
 - [ ] "Ouvir orientação" lê o texto em voz alta; "Parar áudio" interrompe.
-- [ ] A conversa acontece em 3 situações; cada opção muda o rumo da conversa.
+- [ ] A conversa tem até 3 decisões; cada caminho mostra seu desfecho educativo.
 - [ ] Cada escolha abre o assistente com uma explicação diferente.
 - [ ] O progresso ("x de 3") aumenta a cada escolha.
 - [ ] É possível escrever uma resposta no campo de texto e enviar.
@@ -475,10 +518,9 @@ O projeto segue os mesmos cuidados da tela inicial:
       **cronômetro** começa e o **áudio do golpista toca sozinho**.
 - [ ] Enquanto o áudio toca, o indicador animado aparece e as **opções ficam ocultas**.
 - [ ] Quando o áudio termina, as **opções da etapa são liberadas**.
-- [ ] **Silenciar** controla o som do atendente; **Viva-voz** alterna a saída (ou fica
-      desativado quando o navegador não suporta).
-- [ ] **Encerrar** interrompe o áudio na hora e mostra a orientação de desligamento.
-- [ ] A ligação tem 4 situações, cada uma com explicação educativa.
+- [ ] **Silenciar** controla o som do atendente; **Viva-voz** aparece desativado.
+- [ ] **Encerrar** interrompe o áudio na hora e apresenta o resultado educativo.
+- [ ] As escolhas podem seguir caminhos diferentes e cada desfecho explica os riscos.
 - [ ] No fim, aparece o botão "Ver o resultado da atividade".
 
 **Conclusão e reinício**
@@ -515,7 +557,7 @@ Se terminar sem erros, o projeto está compilando corretamente.
 | Assistente / áudio | `src/components/Assistente.tsx` + `src/hooks/useNarracao.ts` + `assistente.css` |
 | Moldura do celular | `src/styles/simulacao.css` (`.smartphone`) + `BarraStatus.tsx` + `useRelogio.ts` |
 | Painel de decisões | `src/components/Decisoes.tsx` (opções fora do celular) |
-| Áudios das falas | `public/audio/` + campo `audioUrl` em `src/data/bancoFalso.ts` |
+| Áudios das falas | `src/audios/banco_falso/` + imports em `src/data/bancoFalso.ts` |
 
 ### Boas práticas
 

@@ -33,6 +33,7 @@ import {
   temSessao,
   zerarCadastros,
 } from '../services/admin.js';
+import { supabaseConfigurado } from '../services/supabase.js';
 import '../styles/admin.css';
 
 const ROTULOS_SEXO = {
@@ -84,6 +85,13 @@ export default function Admin() {
         </Link>
       </header>
 
+      {!supabaseConfigurado() && (
+        <p className="admin__aviso" role="status">
+          O banco de dados ainda não está configurado. Preencha o arquivo .env.local e aplique
+          supabase/schema.sql.
+        </p>
+      )}
+
       {logado ? (
         <PainelAdmin aoSair={() => sair()} aoExpirar={() => sair(MENSAGEM_SESSAO_EXPIRADA)} />
       ) : (
@@ -119,6 +127,8 @@ function LoginAdmin({ aviso, aoEntrar }) {
       aoEntrar();
     } else if (resultado === 'credenciais') {
       setErro('E-mail ou senha incorretos');
+    } else if (resultado === 'permissao') {
+      setErro('Esta conta não tem permissão para acessar a área administrativa.');
     } else {
       setErro('Não foi possível conectar. Tente novamente.');
     }
